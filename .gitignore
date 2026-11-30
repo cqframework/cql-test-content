@@ -1,0 +1,25 @@
+# MCP run records (written by cql-mcp and mcp-cql-debug)
+.cql-debug/
+
+# VS Code extension Execute CQL output
+**/input/tests/results/
+
+# IG Publisher output
+/output/
+/temp/
+/template/
+/input-cache/*.jar
+/input-cache/txcache/
+/fsh-generated/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Editor noise
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
