@@ -1,0 +1,29 @@
+// CQL test configuration, read by the VS Code CQL extension and the CQL MCP
+// servers. Keys follow vscode-cql/schemas/cql-config.schema.json.
+{
+  // Test case folder names to skip when running tests.
+  "testCasesToExclude": [],
+
+  // How results are written: "individual" writes one result file per test
+  // case.
+  // KNOWN EXTENSION BUG: cql-config.schema.json does not list `resultFormat`
+  // (or `flatResultsInSubfolder`), so editors underline it as an unknown
+  // property even though the extension reads it. Not a content error.
+  "resultFormat": "individual",
+
+  // Parameter overrides, in tiers (global, library, version-pinned and test
+  // case). Empty for now.
+  "parameters": [],
+
+  // Test case validation.
+  "validation": {
+    // Validate a test case when it is saved.
+    "onSave": false,
+    // Validate before Execute CQL or Debug: "off", "warn" (ask to proceed on
+    // errors) or "block" (stop on errors).
+    "beforeExecute": "off",
+    // FHIR profile validation: "off", "quick" or "full".
+    "profile": "off"
+    // "profile": "quick"
+  }
+}
