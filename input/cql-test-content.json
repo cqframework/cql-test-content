@@ -1,0 +1,99 @@
+{
+  "resourceType": "ImplementationGuide",
+  "id": "cql-test-content",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ImplementationGuide/cql-test-content",
+  "version": "0.1.0",
+  "name": "CQLTestContent",
+  "title": "CQL Test Content",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Clinical Quality Framework",
+  "contact": [
+    {
+      "telecom": [
+        {
+          "system": "url",
+          "value": "https://github.com/cqframework/cql-test-content"
+        }
+      ]
+    }
+  ],
+  "description": "Shared CQL libraries, FHIR resources and test cases used to test CQL authoring tools: the VS Code CQL extension, the CQL language server and the CQL MCP server.",
+  "packageId": "fhir.cqf.cql-test-content",
+  "license": "Apache-2.0",
+  "fhirVersion": [
+    "4.0.1"
+  ],
+  "definition": {
+    "page": {
+      "nameUrl": "toc.html",
+      "title": "Table of Contents",
+      "generation": "html",
+      "page": [
+        {
+          "nameUrl": "index.html",
+          "title": "Home",
+          "generation": "markdown"
+        }
+      ]
+    },
+    "parameter": [
+      {
+        "code": "copyrightyear",
+        "value": "2026+"
+      },
+      {
+        "code": "releaselabel",
+        "value": "CI Build"
+      },
+      {
+        "code": "apply-contact",
+        "value": "false"
+      },
+      {
+        "code": "apply-context",
+        "value": "false"
+      },
+      {
+        "code": "apply-copyright",
+        "value": "false"
+      },
+      {
+        "code": "apply-jurisdiction",
+        "value": "false"
+      },
+      {
+        "code": "apply-license",
+        "value": "false"
+      },
+      {
+        "code": "apply-publisher",
+        "value": "false"
+      },
+      {
+        "code": "apply-version",
+        "value": "false"
+      },
+      {
+        "code": "default-version",
+        "value": "true"
+      },
+      {
+        "code": "path-resource",
+        "value": "input/resources/library"
+      },
+      {
+        "code": "path-resource",
+        "value": "input/resources/measure"
+      },
+      {
+        "code": "path-resource",
+        "value": "input/vocabulary/valueset"
+      },
+      {
+        "code": "path-binary",
+        "value": "input/cql"
+      }
+    ]
+  }
+}
