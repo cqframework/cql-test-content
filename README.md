@@ -31,22 +31,16 @@ workspace.
 
 ```text
 cql-test-content/
-  ig.ini                    IG Publisher config
-  _genonce.sh / .bat        build the IG once
-  _gencontinuous.sh / .bat  rebuild on change
-  _updatePublisher.sh / .bat  download the IG Publisher
+  ig.ini                    names the IG resource and FHIR version
   README.md
   LICENSE
   .gitignore
   EXPECTED.md               expected result of every define, every test case
   input/
-    cql-test-content.xml    ImplementationGuide resource
-    ignoreWarnings.txt
-    pagecontent/            IG pages
-    includes/               IG menu
+    cql-test-content.json   ImplementationGuide resource
     cql/                    libraries (*.cql) and cql-options.json
     resources/
-      library/              Library-<Name>.json, one per .cql
+      library/              Library resources
       measure/              Measure-<Name>.json
     vocabulary/
       valueset/             local value sets (JSON)
@@ -56,10 +50,13 @@ cql-test-content/
       library/<Library>/<case-id>/
 ```
 
-- `ig.ini` names the IG resource (`input/cql-test-content.xml`) and the
-  template (`cqf.fhir.template#1.0.0`), and sets FHIR version 4.0.1.
-- The IG resource sets `path-binary` to `input/cql`. No template defaults
-  that parameter, and the publisher needs it to find the CQL files.
+- `ig.ini` names the IG resource (`input/cql-test-content.json`), the
+  template (`fhir2.base.template#0.1.0`) and FHIR version 4.0.1. The CQL
+  language server reads `ig.ini` and the IG resource to find the IG root,
+  the package id, the canonical base and any package dependencies.
+- The IG resource sets `path-binary` to `input/cql`, as the IG Publisher
+  layout requires. The tools read the files directly; nothing here needs
+  the IG Publisher to run.
 - `input/tests` is the CQF test-case convention. The VS Code extension and
   cql-mcp read it; the publisher does not.
 - Libraries are split one per concern, so a failure stays isolated to the
@@ -87,19 +84,6 @@ npx -y --package=<tarball-url> cql-mcp
 The servers write run records to `.cql-debug/` in the workspace. It is
 gitignored.
 
-## Building the IG
-
-Available once the IG files land. From the repo root:
-
-```sh
-./_updatePublisher.sh
-./_genonce.sh
-```
-
-`_updatePublisher.sh` downloads the IG Publisher into `input-cache/`.
-`_genonce.sh` builds the IG, and the output goes to `output/`. CI does not run
-the build yet.
-
 ## Adding it as a submodule
 
 ```sh
@@ -123,7 +107,6 @@ In CI, check out submodules with `actions/checkout`:
 - Test case folders are lowercase, the convention real CQF IGs use:
   `input/tests/measure/<Measure>/<case-id>/` and
   `input/tests/library/<Library>/<case-id>/`.
-- Each `.cql` has a matching `input/resources/library/Library-<Name>.json`.
 - `EXPECTED.md` records every define's expected result and stays in sync
   with the content.
 
