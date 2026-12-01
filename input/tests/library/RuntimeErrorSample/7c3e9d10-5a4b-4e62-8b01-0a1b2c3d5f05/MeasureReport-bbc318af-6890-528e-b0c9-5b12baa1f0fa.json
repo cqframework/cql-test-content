@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "bbc318af-6890-528e-b0c9-5b12baa1f0fa",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "b14ae7a9-69f1-5d1c-83ff-13aa1d93e2a0-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f05"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#b14ae7a9-69f1-5d1c-83ff-13aa1d93e2a0-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 5 (StrictCast). Gender male arms \"Strict Cast\" (cast of an Integer to String). It is the only define that throws."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/RuntimeErrorSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f05"
+  }
+}

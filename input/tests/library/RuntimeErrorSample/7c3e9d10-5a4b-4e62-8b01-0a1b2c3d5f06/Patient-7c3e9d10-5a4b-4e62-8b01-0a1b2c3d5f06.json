@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f06",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-R-6"
+    }
+  ],
+  "name": [
+    {
+      "family": "TwoErrors",
+      "given": [
+        "Rory"
+      ]
+    }
+  ],
+  "gender": "other",
+  "birthDate": "1985-03-20"
+}

@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "d1f69811-28cc-55f0-9f18-04e79ae45b96",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "f0548c56-c134-5ca6-bb61-a6067bbb2434-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f02"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#f0548c56-c134-5ca6-bb61-a6067bbb2434-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 2 (TwoObservations). Gender female, two Observations. Only the data-dependent define \"Only Observation\" throws (singleton from a list of two). The other defines are fine but their values are lost."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/RuntimeErrorSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f02"
+  }
+}

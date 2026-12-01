@@ -1146,3 +1146,140 @@ Execution:
 | `Observation Count` | `0` |
 | `Observation Ids` | `[]` |
 | `Patient` | `null` |
+
+## RuntimeErrorSample
+
+Library `RuntimeErrorSample` version `1.0.0`. Six library-style test cases
+under `input/tests/library/RuntimeErrorSample/`, each a Patient, zero to two
+Observations, and a minimal MeasureReport that carries the case description.
+The library compiles cleanly (no errors, no warnings) but some defines fail
+when they are evaluated. It is kept apart from the other libraries because a
+runtime error discards every result of its case.
+
+Observed with LS 5.1.0 (translator and engine 5.6.1) and cql-mcp 0.1.0-rc.2,
+through `cql_test_run_suite` and `cql_execute`.
+
+### Defines
+
+| Define | Kind | Behavior |
+| --- | --- | --- |
+| `Plain Number` | succeeds | `42` |
+| `Plain Text` | succeeds | `still here` |
+| `Patient Gender` | succeeds | the Patient's gender |
+| `Observation Count` | succeeds | number of Observations in the folder |
+| `Divide By Zero` | null | `1 / 0` returns null, no error |
+| `Integer Divide By Zero` | null | `1 div 0` returns null, no error |
+| `Modulo By Zero` | null | `1 mod 0` returns null, no error |
+| `Bad DateTime String` | null | `ToDateTime('not a date')` returns null |
+| `Bad Integer String` | null | `ToInteger('abc')` returns null |
+| `Bad Decimal String` | null | `ToDecimal('abc')` returns null |
+| `Empty Singleton` | null | `singleton from` an empty list returns null |
+| `Multi Singleton` | throws when armed | `singleton from` a two-element list |
+| `Strict Cast` | throws when armed | `cast` of an Integer to String |
+| `Message Error` | throws when armed | `Message(...)` with severity `'Error'` |
+| `Only Observation` | throws on data | `singleton from` the Observations |
+
+Armed means the Patient's gender selects the failing branch: `unknown` arms
+`Multi Singleton`, `male` arms `Strict Cast`, `other` arms `Message Error`,
+and `female` arms none. A define that is not armed returns a harmless value
+(`1`, `1` and `a`). The errors are armed by data instead of being
+unconditional so that most cases can still show what a success and a single
+failure look like. A truly unconditional error would fail every case.
+`Only Observation` throws when the folder has two or more Observations.
+
+### Runtime error behavior (all cases)
+
+- A define that throws wipes out every result of its case, including the
+  defines that succeeded and the `Patient` row. The case has no values at all.
+- `cql_test_run_suite` reports such a case as `failed`, never `errored`, with
+  the engine message as its only entry in `errors` and an empty `expressions`.
+- `cql_execute` reports `success: false` with one expression named `Error`
+  whose value is the engine message. The same entry is in `diagnostics`.
+  `logs` is empty.
+- The message never names the failing define, its library or its line. The
+  name `Error` is a fixed label, not a define.
+- When two defines would fail, only one error is reported. Case 6 shows that
+  `Message Error` is reported rather than `Only Observation`.
+- A bad case does not stop the suite: every case runs.
+- Batch failure summary of the full suite: `counts` is
+  `total 6, passed 1, failed 5, skipped 0, errored 0`. There is no other
+  summary field and no per-case title in the result.
+- The suite result echoes global config parameters in `parametersApplied`
+  (`Global Only Note`, `Ratio`, `Label`) although this library declares none
+  of them. It is harmless here.
+
+### Case 1: OneObservation
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f01`
+- Execution outcome: `passed`
+- Error essence: none
+- Setup: gender female (nothing armed), one Observation.
+
+| Define | Value |
+| --- | --- |
+| `Plain Number` | `42` |
+| `Plain Text` | `still here` |
+| `Patient Gender` | `female` |
+| `Observation Count` | `1` |
+| `Divide By Zero` | `null` |
+| `Integer Divide By Zero` | `null` |
+| `Modulo By Zero` | `null` |
+| `Bad DateTime String` | `null` |
+| `Bad Integer String` | `null` |
+| `Bad Decimal String` | `null` |
+| `Empty Singleton` | `null` |
+| `Multi Singleton` | `1` |
+| `Strict Cast` | `a` |
+| `Message Error` | `1` |
+| `Only Observation` | `Observation(id=7c3e9d10-5a4b-4e62-8b01-0a1b2c3d6101)` |
+| `Patient` | `Patient(id=7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f01)` |
+
+### Case 2: TwoObservations
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f02`
+- Execution outcome: `failed`
+- Error essence: `Expected a list with at most one element`
+- Setup: gender female, two Observations. Only `Only Observation` throws.
+- Defines returned: none. Even the succeeding defines are lost.
+
+### Case 3: MessageError
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f03`
+- Execution outcome: `failed`
+- Error essence: `CTC-ERR: Deliberate runtime error`
+- Setup: gender other, one Observation. Only `Message Error` throws.
+- Defines returned: none.
+- The full message is the text, a newline, then the `Message` source value
+  (`CTC-ERR: Deliberate runtime error\n1`). The code `CTC-ERR` is part of it.
+
+### Case 4: MultiSingleton
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f04`
+- Execution outcome: `failed`
+- Error essence: `Expected a list with at most one element`
+- Setup: gender unknown, one Observation. Only `Multi Singleton` throws.
+- Defines returned: none.
+- The message is the same as in case 2, so the message alone cannot tell which
+  define failed.
+
+### Case 5: StrictCast
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f05`
+- Execution outcome: `failed`
+- Error essence: `Cannot cast 1 to`
+- Setup: gender male, one Observation. Only `Strict Cast` throws.
+- Defines returned: none.
+- The full message is `Cannot cast 1 to org.hl7.elm.r1.NamedTypeSpecifier@<hash>.`
+  The `<hash>` changes on every run, and the type is not printed by name
+  (engine message quirk). Match only the stable prefix.
+
+### Case 6: TwoErrors
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f06`
+- Execution outcome: `failed`
+- Error essence: `CTC-ERR: Deliberate runtime error`
+- Setup: gender other, two Observations. Both `Message Error` and
+  `Only Observation` would throw. Only the first is reported. Defines appear
+  to be evaluated in alphabetical order (the result lists are sorted that
+  way), so `Message Error` comes before `Only Observation`.
+- Defines returned: none.
