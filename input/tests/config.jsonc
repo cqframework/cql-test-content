@@ -44,6 +44,18 @@
           }
         ]
       }
+    },
+    {
+      // Library tier for the debugger fixture CMS2FHIRSampleDebug. Repeats the
+      // 2026 period of the CQL default but pins the UTC offset ("Z").
+      "library": "CMS2FHIRSampleDebug",
+      "parameters": [
+        {
+          "name": "Measurement Period",
+          "type": "Interval<DateTime>",
+          "value": "Interval[@2026-01-01T00:00:00.000Z, @2027-01-01T00:00:00.000Z)"
+        }
+      ]
     }
   ],
 

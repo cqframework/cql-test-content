@@ -273,3 +273,216 @@ defines functions only; there is nothing to evaluate. Functions:
 | `FormatReading(reading System.Code)` | String. A Code with system `http://loinc.org`, code `8480-6` and display `Systolic blood pressure` gives `http://loinc.org 8480-6 (Systolic blood pressure)`. Overloaded. |
 | `EffectiveStart(obs FHIR.Observation)` | Fluent. DateTime start of `effective[x]`, or null. |
 | `DurationInMinutes(period Interval<DateTime>)` | Integer minutes in the interval; null when a boundary is null. |
+
+## CMS2FHIRSampleDebug
+
+Library `CMS2FHIRSampleDebug` version `1.0.0`. A fixture for the CQL debugger
+(VS Code debug UI and Debug Console, and the cql-mcp `cql_debug_*` tools). Three
+test cases under `input/tests/measure/CMS2FHIRSampleDebug/`, with a suite-level
+`Group-CMS2FHIRSampleDebug.json` and `.madie`. Each case has one
+MeasureReport (IP, DEN, NUMER; no DENEX group).
+
+What the library has for debugging:
+
+- Multi-line defines, so line breakpoints can sit on inner lines: `Age At
+  Period Start`, `Age In Range`, `Qualifying Encounters`, `Visit Labels`,
+  `Peak Label`.
+- Local functions, one calling another: `IsLongVisit` calls
+  `EncounterMinutes`, and `IsElevated` calls `SystolicOf`.
+- Cross-library calls into `SampleCommon`: `IsInRange` (from `Age In Range`),
+  `DurationInMinutes` (from `EncounterMinutes`) and `FormatReading` (from
+  `Peak Label`).
+- A deep query, `Elevated Visit Summaries`: a `let` with a nested query
+  (`Max([Observation] P where ... return ...)`), a `with` whose source is a
+  filtered retrieve, a second `with` over another define, `where`, a Tuple
+  `return` and `sort by`.
+
+Functions are not defines, so they have no row in the tables. The tables list
+every define in source order. Parameter source is `config-library` for every
+case when run as a suite (see `input/tests/config.jsonc`, which pins `Z`). The
+CQL default of `Measurement Period` has no UTC offset. The debug walkthrough
+below uses that default, because `cql_debug_start` with `parameters` hangs (see
+the known issues at the end).
+
+Parameter tiers:
+
+| Case | Measurement Period | Source |
+| --- | --- | --- |
+| 1 | 2026-01-01 to 2027-01-01 | `config-library` |
+| 2 | 2026-01-01 to 2027-01-01 | `config-library` |
+| 3 | 2026-01-01 to 2027-01-01 | `config-library` |
+
+### Debug Case 1: LongVisitElevated
+
+- Folder and patient id: `0ac25cfd-19d1-4539-9fd5-b476cae73cde`
+- Exercises: IP, denominator and numerator. A 60 minute visit with two
+  readings (152 and 128); the peak is 152.
+- Parameter source: `config-library`
+- Expected counts (MeasureReport): IP 1, DEN 1, NUMER 1
+- Description extension: `cqm-testCaseDescription`
+
+| Define | Expected value |
+| --- | --- |
+| `Age At Period Start` | `54` |
+| `Age In Range` | `true` |
+| `Qualifying Encounters` | `[Encounter(id=ce64ffd7-46ff-48b3-80f4-c20fde76cd14)]` |
+| `Long Visits` | `[Encounter(id=ce64ffd7-46ff-48b3-80f4-c20fde76cd14)]` |
+| `Visit Labels` | `[ce64ffd7-46ff-48b3-80f4-c20fde76cd14: 60 min]` |
+| `Elevated Visit Summaries` | `[Tuple { EncounterId: ce64ffd7-46ff-48b3-80f4-c20fde76cd14, Minutes: 60, Peak: 152 }]` |
+| `Peak Label` | `152 mm[Hg]` |
+| `Initial Population` | `true` |
+| `Denominator` | `true` |
+| `Numerator` | `true` |
+| `Patient` | `Patient(id=0ac25cfd-19d1-4539-9fd5-b476cae73cde)` |
+
+### Debug Case 2: ShortVisitElevated
+
+- Folder and patient id: `91501b09-a60f-44ea-a735-5b3c83e8c8b6`
+- Exercises: denominator without the numerator. The one visit lasts 20 minutes
+  and has an elevated reading (148), but `with "Long Visits"` filters the
+  visit out.
+- Parameter source: `config-library`
+- Expected counts (MeasureReport): IP 1, DEN 1, NUMER 0
+- Description extension: `cqm-testCaseDescription`
+
+| Define | Expected value |
+| --- | --- |
+| `Age At Period Start` | `45` |
+| `Age In Range` | `true` |
+| `Qualifying Encounters` | `[Encounter(id=a638d423-e10b-4238-8d85-a5f11bb6125a)]` |
+| `Long Visits` | `[]` |
+| `Visit Labels` | `[a638d423-e10b-4238-8d85-a5f11bb6125a: 20 min]` |
+| `Elevated Visit Summaries` | `[]` |
+| `Peak Label` | `none` |
+| `Initial Population` | `true` |
+| `Denominator` | `true` |
+| `Numerator` | `false` |
+| `Patient` | `Patient(id=91501b09-a60f-44ea-a735-5b3c83e8c8b6)` |
+
+### Debug Case 3: TooYoung
+
+- Folder and patient id: `a1c4f02a-d839-40e9-8c4a-51ffb848da54`
+- Exercises: not in the initial population (age 15). A 45 minute visit with a
+  150 reading still shows up in the query defines.
+- Parameter source: `config-library`
+- Expected counts (MeasureReport): IP 0, DEN 0, NUMER 0
+- Description extension: `cqm-testCaseDescription`
+
+| Define | Expected value |
+| --- | --- |
+| `Age At Period Start` | `15` |
+| `Age In Range` | `false` |
+| `Qualifying Encounters` | `[Encounter(id=d3556409-e24d-444e-9bcf-ba83600a3bf3)]` |
+| `Long Visits` | `[Encounter(id=d3556409-e24d-444e-9bcf-ba83600a3bf3)]` |
+| `Visit Labels` | `[d3556409-e24d-444e-9bcf-ba83600a3bf3: 45 min]` |
+| `Elevated Visit Summaries` | `[Tuple { EncounterId: d3556409-e24d-444e-9bcf-ba83600a3bf3, Minutes: 45, Peak: 150 }]` |
+| `Peak Label` | `150 mm[Hg]` |
+| `Initial Population` | `false` |
+| `Denominator` | `false` |
+| `Numerator` | `false` |
+| `Patient` | `Patient(id=a1c4f02a-d839-40e9-8c4a-51ffb848da54)` |
+
+### Debug walkthrough
+
+Observed with cql-mcp `cql_debug_*` tools (language server 5.1.0). Line numbers
+are 1-indexed lines of `input/cql/CMS2FHIRSampleDebug.cql`, or of
+`input/cql/SampleCommon.cql` where stated. A stop is written as `frame name`,
+`file:line:column-endLine:endColumn` of `topFrame`. The tools need the content
+project as the working directory (the MCP server is started with
+`CQL_MCP_WORKSPACE` set to it). `cql_debug_start` is given `testCaseDir` (the
+case folder) and `breakpoints`; the first `cql_debug_continue` returns the first
+stop. Breakpoints on a library other than `cqlFile` are set after start with
+`cql_debug_set_breakpoints` (its `lines` replace that file's earlier ones).
+The language server stops at the start of every sub-expression on a
+breakpoint line, not once per line, so one line can produce several stops.
+
+Session A, case 1 (`0ac25cfd-19d1-4539-9fd5-b476cae73cde`):
+
+1. Start with `breakpoints: [49]` (`"Age At Period Start",` inside the
+   multi-line `Age In Range`), then continue. Stop: `Age In Range`,
+   `CMS2FHIRSampleDebug.cql:49:5-49:26`, reason `breakpoint`. Scopes:
+   `Parameters`, `Locals`, `Resolved Defines`, `Test Case`. `Locals` is empty.
+   `Test Case` lists 5 resources (Encounter, MeasureReport, 2 Observations,
+   Patient). Evaluate `"Age At Period Start"` gives `54`.
+2. Set a breakpoint on `SampleCommon.cql` line 18 (the `IsInRange` body), then
+   step in. Cross-library stop: `IsInRange`, `SampleCommon.cql:18:3-18:33`,
+   reason `step`. `Locals`: `value=54`, `low=18`, `high=75`. Evaluate
+   `value >= low and value <= high` gives `true`.
+3. Step out. Stop: `Denominator`, `CMS2FHIRSampleDebug.cql:107:3-107:23`
+   (back in the calling library).
+4. Set `breakpoints` on `CMS2FHIRSampleDebug.cql` to line 78
+   (`return "SystolicOf"(P).value`, an inner line of the nested query inside
+   `let Peak`), then continue. Stop: `Elevated Visit Summaries`,
+   `CMS2FHIRSampleDebug.cql:78:18-78:39`. `Locals`: `Minutes=60`, `Peak=null`
+   (`Peak` is not computed yet), plus `E` and `P`. Evaluate `Minutes` gives
+   `60`, `"IsLongVisit"(E)` gives `true`, `"EncounterMinutes"(E)` gives `60`.
+5. Step in three times (function step-in):
+   1. `Elevated Visit Summaries`, `CMS2FHIRSampleDebug.cql:78:18-78:33` (the
+      call `"SystolicOf"(P)`).
+   2. `Elevated Visit Summaries`, `CMS2FHIRSampleDebug.cql:1:1-1:1` (a
+      synthetic stop with no real location, see the known issues).
+   3. `SystolicOf`, `CMS2FHIRSampleDebug.cql:37:3-37:51`, the function body
+      (line 37). Evaluate `O.status.value` gives `'final'`.
+6. Step out. Stop: `Elevated Visit Summaries`,
+   `CMS2FHIRSampleDebug.cql:76:11-77:52`, the `where` of the next `P`.
+7. Set breakpoints on `SampleCommon.cql` lines 25 and 51 and on
+   `CMS2FHIRSampleDebug.cql` line 111, then continue until a stop lands in
+   `SampleCommon.cql`. First such stop: `DurationInMinutes`,
+   `SampleCommon.cql:51:3-51:52` (called from `EncounterMinutes`, which the
+   `Minutes` `let` calls). `Locals` has `period` =
+   `[@2026-03-10T09:00:00.000+00:00, @2026-03-10T10:00:00.000+00:00]`.
+   Evaluate `minutes between start of period and end of period` gives `60`.
+8. Continue until the frame is `FormatReading`: `FormatReading`,
+   `SampleCommon.cql:25:3-25:47` (from `Peak Label`, the Quantity overload).
+   Evaluate `reading.value` gives `152` and `reading.unit` gives `'mm[Hg]'`.
+   Then `cql_debug_stop`.
+
+Session B, case 2 (`91501b09-a60f-44ea-a735-5b3c83e8c8b6`), a function calling a
+function:
+
+1. Start with `breakpoints: [62]` (`where "IsLongVisit"(E)` in `Long Visits`),
+   then continue. Stop: `Long Visits`, `CMS2FHIRSampleDebug.cql:62:5-62:27`.
+   Evaluate `E.id.value` gives `'a638d423-e10b-4238-8d85-a5f11bb6125a'`,
+   `"EncounterMinutes"(E)` gives `20`, `"IsLongVisit"(E)` gives `false`.
+2. Step in. Stop: `Long Visits`, `CMS2FHIRSampleDebug.cql:1:1-1:1`
+   (synthetic).
+3. Step in. Stop: `IsLongVisit`, `CMS2FHIRSampleDebug.cql:34:3-34:30`
+   (the function body, line 34).
+4. Step in. Stop: `IsLongVisit`, `CMS2FHIRSampleDebug.cql:34:3-34:24`
+   (the call `"EncounterMinutes"(E)`).
+5. Step in. Stop: `IsLongVisit`, `CMS2FHIRSampleDebug.cql:1:1-1:1`
+   (synthetic).
+6. Step in. Stop: `EncounterMinutes`, `CMS2FHIRSampleDebug.cql:29:3-31:4`
+   (the nested function, lines 29-31).
+7. Step out. Stop: `IsLongVisit`, `CMS2FHIRSampleDebug.cql:34:28-34:30`
+   (the literal `30`, after the call returned).
+8. Continue. Result `{"event":"terminated"}`; the session ends by itself. A
+   further `cql_debug_continue` is an error: `debug session not active; call
+   cql_debug_start first`.
+
+Session C, case 2 with `breakpoints: [86]` (the `such that` of `with "Long
+Visits"`, never reached because `Long Visits` is empty): continue returns
+`event: terminated` with a note starting `terminated without stopping: no
+breakpoint was hit`.
+
+Session D, case 3 with `breakpoints: []`: continue returns
+`{"event":"terminated","note":"terminated (no breakpoints set)"}`. Without
+breakpoints the run finishes during `cql_debug_start`, so
+`cql_debug_set_breakpoints` right after start fails with `DAP socket closed`.
+
+Debugger known issues found while writing this walkthrough (reported, not
+worked around):
+
+- `cql_debug_start` with `parameters` (array or object form, with or without a
+  UTC offset) leaves the debuggee hung: the first `cql_debug_continue` returns
+  `{"event":"timeout"}` and no stop ever arrives. The same happens with the
+  flagship library. Without `parameters` the CQL default is used and stops work.
+- Some stops report `line 1, column 1` (1:1-1:1) inside a function or define:
+  an implicit node (such as the conversion around a call) with no locator.
+- `Locals` in a frame includes variables of other defines' queries (for
+  example `E`, `Minutes`, `Peak` appear in a `SampleCommon` frame and in the
+  `Long Visits` frame).
+- In a `FormatReading` frame the local `reading` is typed `System.Code` even
+  though the Quantity overload is running, and an expression such as
+  `ToString(reading.value)` fails with `Member value not found for type
+  System.Code`. Plain `reading.value` and `reading.unit` evaluate correctly.
