@@ -1364,3 +1364,203 @@ libraries where only this one fails the text is
 `CQL execution finished — 1 of 3 libraries failed: CompileErrorSample (<n>s)`
 with an Open Logs button. This text comes from reading the source; it was
 not observed in a running VS Code.
+
+## FormattingSample
+
+Library `FormattingSample` version `1.0.0`. A deliberately badly formatted
+library that exercises Format Document (`textDocument/formatting`). It has one
+library-style test case under `input/tests/library/FormattingSample/`, a
+Patient plus a MeasureReport that carries the case description, so the
+library also executes. The point of the library is the source text, not the
+define values: the same defines must evaluate to the same values before and
+after formatting.
+
+### What the source gets wrong
+
+`input/cql/FormattingSample.cql` compiles with 0 errors and 0 warnings and is
+wrong on purpose:
+
+- Indentation: a tab-indented body, bodies indented by 6 and 4 spaces, an
+  `else` indented by a tab, a bare `if` at column 0, a mis-indented `case`.
+- Spacing: extra spaces around operators (`>=`, `=`, `>`), around
+  parentheses (`(  Value   Integer  )`, `(   21   )`, `( -5 )`), before the
+  define colon (`define "X" :`) and after `define` (`define   "X"`), and
+  no spaces in `Value*2`.
+- Blank lines: none between the header lines, two or three in other places,
+  none between the last defines.
+- Long single-line queries: `Long Query` (with, such that, where, return and
+  sort desc on one line) and the nested `Nested Query`.
+- Mixed-case identifiers that CQL allows: the function `"doubleIT"`, the
+  aliases `nUm` and `OtHeR`, the quoted define `"Mixed Case Define"`.
+- Comments in awkward places: a trailing line comment, a line comment after
+  an operand, a block comment glued to the end of a define, a block comment at
+  the start of a function body, a line comment between `else if` and `else`, a
+  block comment inside a nested query, and a line comment at the end of the
+  file.
+- A multi-line `if` / `else if` / `else` (`Pick Label`) and a multi-line
+  `case` (`Label Case`).
+- A query with `with` (such that), `where`, `return` and `sort`
+  (`Long Query`), and a nested query (`Nested Query`).
+
+Empirical limits of "badly formatted" (CQL is case-sensitive, checked with
+`cql_validate` on scratch probes):
+
+- Uppercase keywords do not compile (`LIBRARY`, `DEFINE` and so on give
+  `Syntax error at LIBRARY`). The file uses lowercase keywords.
+- The same alias or function written with different casing does not compile
+  (`Could not resolve identifier LEAD`, `Could not resolve call to operator
+  MYFN`). Each identifier is therefore mixed-case but spelled the same way
+  everywhere.
+- `Outer` is a keyword and cannot be an alias. A query source that is a bare
+  list selector needs parentheses (`({ 1, 2, 3 }) Lead`).
+
+### Expected formatter output
+
+The oracle below is exactly what the LS returns today for the whole file
+(`textDocument/formatting`, one whole-document edit; the options `tabSize`
+and `insertSpaces` change nothing). Line endings are normalised to `\n`
+before comparing, because the formatter itself emits mixed line endings (see
+Known issues). Trailing whitespace on some lines is part of the oracle.
+markdownlint accepts it inside the fence.
+
+```cql
+/*
+@description: Clearly fictional sample library, deliberately badly
+ formatted to exercise Format Document. The formatted result is in
+ EXPECTED.md.
+*/
+library FormattingSample version '1.0.0'
+
+using FHIR version '4.0.1'
+
+include FHIRHelpers version '4.1.0' called FHIRHelpers
+
+codesystem "LOINC": 'http://loinc.org'
+
+parameter "Period" Interval<Date>default Interval[@2026-01-01, @2027-01-01 )
+
+context Patient
+
+define "Is Adult":
+  AgeInYearsAt(start of "Period") >= 18   // trailing line comment
+
+
+define "Mixed Case Define":
+  Patient.gender = 'female'
+    and "Is Adult"   // comment after operand
+/* block comment between defines */
+
+
+
+define function "doubleIT"(Value Integer) returns Integer:
+    /* block comment in body */
+  
+  Value * 2
+
+define function "Pick Label"(N Integer) returns String:
+  if N < 0 then 'negative' 
+    else if N = 0 then 'zero'
+   // comment inside if
+  
+    else 'positive'
+
+define "Label Case":
+  case
+    when 1 < 0 then 'a'
+    when 2 > 1 then 'b' 
+    else 'c' end
+
+define "Long Query":
+  ( { 5, 3, 9, 1, 7, 4 } ) nUm
+    with ( { 3, 4, 5 } ) OtHeR
+      such that nUm = OtHeR
+    where nUm > 2
+      and nUm < 10
+    return nUm * 2
+    sort desc
+
+define "Nested Query":
+  ( { 1, 2, 3 } ) Lead
+    return ( ( { 10, 20 } ) inner  /* inline */
+        
+        return Lead + inner
+    )
+
+define "Quoted":
+  "Mixed Case Define"
+
+define "Call Mixed":
+  "doubleIT"(21)
+
+define "Label Of Minus Five":
+  "Pick Label"(- 5)
+
+// trailing file comment
+```
+
+### Case 1: UntidyAdult
+
+- Folder and patient id: `b97f2c40-a8f0-4777-be23-6890532c935c`
+- Patient: female, born 1990-06-15. The MeasureReport has no `group`, only the
+  case description.
+
+Defines are evaluated against the original file and again against the
+formatted output. Both give the same values.
+
+| Define | Expected value |
+| --- | --- |
+| `Patient` | `Patient(id=b97f2c40-a8f0-4777-be23-6890532c935c)` |
+| `Is Adult` | `true` |
+| `Mixed Case Define` | `true` |
+| `Label Case` | `b` |
+| `Long Query` | `[10, 8, 6]` |
+| `Nested Query` | `[[11, 21], [12, 22], [13, 23]]` |
+| `Quoted` | `true` |
+| `Call Mixed` | `42` |
+| `Label Of Minus Five` | `negative` |
+
+### Formatter facts
+
+- Idempotent: yes. Formatting the formatted output again returns identical
+  text (raw bytes, including the mixed line endings).
+- Comments preserved: yes, all 8 comments (the header block included) survive
+  with their text unchanged. Their placement is poor (see Known issues).
+- Semantics changed: no. The formatted text compiles with 0 errors and every
+  define above has the same value as before.
+- Options: `tabSize`, `insertSpaces` and empty options all give the same
+  output. The formatter always indents with 2 spaces.
+- File with a syntax error: the LS returns `null` (no edits) and the file is
+  left as is. Checked on scratch probes only (a stray `::` after a define
+  name, and a truncated `define "A": 1 +`).
+- File with only a semantic error (unresolved identifier): it is still
+  formatted, because the formatter needs a parse, not a successful compile.
+
+### Known issues (formatter behaviour as of cql-ls-server 5.1.0)
+
+The oracle records the output as it is. None of these are hidden.
+
+- Mixed line endings: most lines end with `\r\n` even though the input uses
+  `\n`, but output lines 1-4, 24, 29, 36, 70 and 71 end with a bare `\n`.
+  A file formatted by the LS therefore has mixed line endings.
+- Trailing whitespace is produced on output lines 31, 35, 38, 44 and 59
+  (a space after `'negative'`, a space after `'b'`, and whitespace-only
+  lines around comments).
+- `Interval<Date> default` is joined to `Interval<Date>default`. It still
+  compiles, but it is a lost space.
+- `Interval[..., @2027-01-01)` becomes `Interval[..., @2027-01-01 )`: a stray
+  space before the closing bracket.
+- `"Pick Label"( -5 )` becomes `"Pick Label"(- 5)`: a space is inserted
+  after the unary minus. Same value, but not what anyone writes.
+- Comment placement: the block comment in a function body is moved onto its own
+  line and followed by a whitespace-only line. The line comment between
+  `else if` and `else` loses its indentation and is followed by a
+  whitespace-only line. The inline block comment in `Nested Query` forces a
+  whitespace-only line before `return`. The trailing line comment in `Is Adult`
+  keeps its three leading spaces. The block comment between defines stays at
+  column 0 directly after the previous define and is followed by blank lines.
+- Blank lines are not normalised: runs of blank lines in the source are not
+  collapsed, and a define's blank-line count depends on the comments around it.
+- Spacing is added inside parentheses of query sources: `({ 5, 3 }) nUm`
+  becomes `( { 5, 3 } ) nUm`.
+- `case` output ends with `else 'c' end` on one line, and the nested query's
+  inner `return` is indented 8 spaces with the closing `)` at 4.
