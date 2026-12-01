@@ -1,0 +1,27 @@
+{
+  "resourceType": "Observation",
+  "id": "9810f878-263a-41f0-a9d9-f6bd80b278f9",
+  "status": "final",
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "8480-6",
+        "display": "Systolic blood pressure"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/45704560-7f9b-403d-a37f-75ef73eb7eb2"
+  },
+  "encounter": {
+    "reference": "Encounter/490a0905-2c9e-478a-b27b-fe71d7d8e716"
+  },
+  "effectiveDateTime": "2026-03-10T09:15:00.000Z",
+  "valueQuantity": {
+    "value": 120,
+    "unit": "mm[Hg]",
+    "system": "http://unitsofmeasure.org",
+    "code": "mm[Hg]"
+  }
+}

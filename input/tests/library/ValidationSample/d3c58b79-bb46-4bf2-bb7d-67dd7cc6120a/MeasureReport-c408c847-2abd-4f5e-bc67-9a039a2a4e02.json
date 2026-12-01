@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "c408c847-2abd-4f5e-bc67-9a039a2a4e02",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "79ca567d-a2cc-494e-8fcd-95293cdbfa61-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "d3c58b79-bb46-4bf2-bb7d-67dd7cc6120a"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#79ca567d-a2cc-494e-8fcd-95293cdbfa61-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Wrong subject. Observation.subject references a different Patient. Expect ERR_PATIENT_MISMATCH."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/d3c58b79-bb46-4bf2-bb7d-67dd7cc6120a"
+  }
+}

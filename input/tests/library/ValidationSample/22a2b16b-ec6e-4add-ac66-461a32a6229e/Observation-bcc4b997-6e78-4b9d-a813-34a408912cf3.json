@@ -1,0 +1,20 @@
+{
+  "resourceType": "Observation",
+  "id": "bcc4b997-6e78-4b9d-a813-34a408912cf3",
+  "status": "final",
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "8480-6",
+        "display": "Systolic blood pressure"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/22a2b16b-ec6e-4add-ac66-461a32a6229e"
+  },
+  "encounter": {
+    "reference": "Encounter/667ef3b6-3f81-4393-b754-8f269ffbe1b1"
+  },
+  

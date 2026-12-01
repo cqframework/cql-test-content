@@ -192,7 +192,16 @@
     // errors) or "block" (stop on errors).
     "beforeExecute": "off",
     // FHIR profile validation: "off", "quick" or "full".
-    "profile": "off"
+    "profile": "off",
     // "profile": "quick"
+
+    // Which structural checks run. Every check is on unless set to false.
+    "options": {
+      // Extra directories of shared resources, relative to input/tests. A
+      // folder named "shared" next to the test cases is always read; this one
+      // is not, so the ValidationSample "ValidSharedDir" case only validates
+      // clean when this entry is present.
+      "sharedDirs": ["shared-resources"]
+    }
   }
 }

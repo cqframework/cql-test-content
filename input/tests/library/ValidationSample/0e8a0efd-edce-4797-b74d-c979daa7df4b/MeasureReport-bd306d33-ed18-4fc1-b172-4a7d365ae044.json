@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "bd306d33-ed18-4fc1-b172-4a7d365ae044",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "8f66e570-4e60-4f36-90b0-6c60b1128d0e-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "0e8a0efd-edce-4797-b74d-c979daa7df4b"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#8f66e570-4e60-4f36-90b0-6c60b1128d0e-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Missing required field. Observation has no status. Expect ERR_MISSING_REQUIRED_FIELD (Observation.status)."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/0e8a0efd-edce-4797-b74d-c979daa7df4b"
+  }
+}

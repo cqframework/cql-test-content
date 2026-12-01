@@ -792,3 +792,357 @@ Parameter source matrix (case by parameter):
 | `Primary Code In Concept` | `true` |
 | `No Default Or Fallback` | `-1` |
 | `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04)` |
+
+## ValidationSample
+
+Library `ValidationSample` version `1.0.0`. Twelve test cases under
+`input/tests/library/ValidationSample/`, one per test case validation check
+(plus one clean baseline and one clean Bundle). The primary expected result is
+the set of validation findings the language server reports; the define values
+and execution outcome are secondary.
+
+How to read this section:
+
+- Each case folder has a minimal MeasureReport (`MeasureReport-<uuid>.json`)
+  that carries the case description (`cqm-testCaseDescription`) and the
+  patient id, because vscode-cql only reads a case title from a MeasureReport.
+  The Patients and Bundle entries carry no description extension. The
+  MeasureReport counts as one resource in every "Expected counts" line, and
+  has no `group` (library cases have no populations). Its `measure` is
+  `http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample`; the
+  validator does not resolve it, so that raises nothing. Its `subject` is the
+  folder id, like the other resources.
+- The MeasureReport is always a loose file, also in the Bundle cases (9 and
+  12): the extension only reads loose files named `MeasureReport*`.
+- Validation findings come from the `org.opencds.cqf.cql.ls.validateTestCase`
+  command (cql-language-server 5.1.0), run on each case folder with profile
+  validation `off` and the config's `sharedDirs` resolved against `input/tests`
+  (what the extension sends). Only the structural checks run.
+- The raw response carries `severity` as the numbers `0` (error) and `1`
+  (warning), not the strings the extension's TypeScript type declares. The
+  tables show them as ERROR and WARNING.
+- Line is the 1-based line in the file. Message contains is a stable fragment
+  of the message, which also holds ids.
+- Execution values come from `cql_test_run_suite` with the config in
+  `input/tests/config.jsonc`. Every case is run; none is in
+  `testCasesToExclude` (see "Execution notes").
+- `Finished Encounters` and `Observation Ids` are lists of one element or
+  empty, so order does not matter.
+
+Execution notes (observed with LS 5.1.0 and cql-mcp 0.1.0-rc.2):
+
+- The malformed-JSON case (7) is the only case that fails: the run reports
+  `Found empty or invalid content at path <Observation file>` as the case
+  error and returns no defines. The other eleven cases still run, so a broken
+  case does not stop the suite and needs no exclusion.
+- The no-Patient case (5) runs. `Patient` is `null` (there is no Patient
+  resource) but retrieves still return the folder's Encounter and Observation
+  because they reference the folder id.
+- Bundle files (cases 9 and 12) are not loaded as data. Those cases run with
+  `Patient` `null` and zero Encounters and Observations, although validation
+  reads the Bundle entries (case 9 validates clean). Validation and execution
+  disagree about Bundles.
+- Case 4 (wrong subject): the Observation is not returned by the retrieve
+  (`Observation Count` 0) because its subject is another Patient.
+- Case 8 (`sharedDirs`): the Encounter lives in `input/tests/shared-resources`,
+  so execution does not see it (`Encounter Count` 0). Only validation uses
+  `sharedDirs`.
+- The MeasureReport does not change any define or the execution outcome: it
+  is loaded as data but no define reads it. In case 7 it is valid JSON, so
+  only the truncated Observation fails. In the Bundle cases (9, 12) the loose
+  MeasureReport is read and validated while the Bundle is still not loaded.
+- Case 3 (duplicate ids): the second file is read as well, but the Observation
+  is counted once.
+
+### Case 1: Good
+
+- Folder and patient id: `37d8f0a8-5938-4718-90df-f32cbed02937`
+- Check: No findings. Baseline.
+- Expected counts: 4 resources, 0 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| none | none | - | - | - | - |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=15838223-4f34-4ca5-8273-292dbae9d74b)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[73acd216-8ece-4290-b0a4-8e3d1952249a]` |
+| `Patient` | `Patient(id=37d8f0a8-5938-4718-90df-f32cbed02937)` |
+
+### Case 2: Dangling reference
+
+- Folder and patient id: `7e571a4f-4b42-4740-af21-6bf1236e75f2`
+- Check: Observation.encounter points at an Encounter id that is not in the folder.
+- Expected counts: 4 resources, 1 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_DANGLING_REFERENCE` | `Observation-4d77f7e1-258e-4f1b-a3fc-68475b70bec3.json` | `encounter.reference` | 18 | Dangling reference |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=16e363fa-1960-4294-87aa-b06840e9b311)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[4d77f7e1-258e-4f1b-a3fc-68475b70bec3]` |
+| `Patient` | `Patient(id=7e571a4f-4b42-4740-af21-6bf1236e75f2)` |
+
+### Case 3: Duplicate resource ids
+
+- Folder and patient id: `91074f1f-454b-4446-aa29-c62ab40f2cc9`
+- Check: Two Observation files with the same id.
+- Expected counts: 5 resources, 2 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_DUPLICATE_ID` | `Observation-2679e6ef-b9bc-48ac-becb-a3fb88412b9c-copy.json` | `id` | 3 | Duplicate resource identifier |
+| ERROR | `ERR_DUPLICATE_ID` | `Observation-2679e6ef-b9bc-48ac-becb-a3fb88412b9c.json` | `id` | 3 | Duplicate resource identifier |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=61b405d2-4757-481d-8506-a9d35390f044)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[2679e6ef-b9bc-48ac-becb-a3fb88412b9c]` |
+| `Patient` | `Patient(id=91074f1f-454b-4446-aa29-c62ab40f2cc9)` |
+
+### Case 4: Wrong subject
+
+- Folder and patient id: `d3c58b79-bb46-4bf2-bb7d-67dd7cc6120a`
+- Check: Observation.subject references another Patient. That Patient is not
+  in the folder either, so a dangling reference is also reported.
+- Expected counts: 4 resources, 2 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_PATIENT_MISMATCH` | `Observation-17b63c63-0ec1-4647-b4af-f36818195d69.json` | `subject.reference` | 15 | references Patient |
+| ERROR | `ERR_DANGLING_REFERENCE` | `Observation-17b63c63-0ec1-4647-b4af-f36818195d69.json` | `subject.reference` | 15 | Dangling reference |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=b55a432f-7628-4a1f-b163-cc88a1c5b53b)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `0` |
+| `Observation Ids` | `[]` |
+| `Patient` | `Patient(id=d3c58b79-bb46-4bf2-bb7d-67dd7cc6120a)` |
+
+### Case 5: No Patient resource
+
+- Folder and patient id: `ac2a6500-da7f-4830-bbb2-e03019ad9f5c`
+- Check: Folder with an Encounter and an Observation but no Patient. Both
+  reference the folder id as the Patient, which is not present, so two
+  dangling references are also reported. There is no Patient, so the
+  description lives only on the MeasureReport, whose `subject` also dangles
+  (a third dangling reference, expected: the Patient is absent by design).
+- Expected counts: 3 resources, 4 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_NO_PATIENT` | `ac2a6500-da7f-4830-bbb2-e03019ad9f5c` | - | 1 | contains no Patient resource |
+| ERROR | `ERR_DANGLING_REFERENCE` | `Encounter-425d728b-de3f-4b1e-bbe2-22996d1858be.json` | `subject.reference` | 11 | Dangling reference |
+| ERROR | `ERR_DANGLING_REFERENCE` | `Observation-9ee3815c-30d3-4c20-8968-7c40157be3b1.json` | `subject.reference` | 15 | Dangling reference |
+| ERROR | `ERR_DANGLING_REFERENCE` | `MeasureReport-ac8b21dd-5f96-41d2-b046-ae56301db135.json` | `subject.reference` | 47 | Dangling reference |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=425d728b-de3f-4b1e-bbe2-22996d1858be)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[9ee3815c-30d3-4c20-8968-7c40157be3b1]` |
+| `Patient` | `null` |
+
+### Case 6: Missing required status
+
+- Folder and patient id: `0e8a0efd-edce-4797-b74d-c979daa7df4b`
+- Check: Observation without `status`.
+- Expected counts: 4 resources, 1 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_MISSING_REQUIRED_FIELD` | `Observation-609a3b4a-fb8b-4635-8cfd-4fc4e1eb0ee1.json` | `status` | 2 | is missing mandatory field 'status' |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=a4e91be0-967c-41b3-abbe-3063e2d325cf)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[609a3b4a-fb8b-4635-8cfd-4fc4e1eb0ee1]` |
+| `Patient` | `Patient(id=0e8a0efd-edce-4797-b74d-c979daa7df4b)` |
+
+### Case 7: Malformed JSON
+
+- Folder and patient id: `22a2b16b-ec6e-4add-ac66-461a32a6229e`
+- Check: Observation file truncated mid-object.
+- Expected counts: 3 resources, 1 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_INVALID_JSON` | `Observation-bcc4b997-6e78-4b9d-a813-34a408912cf3.json` | - | 20 | Invalid JSON in |
+
+Execution:
+
+| Outcome | Expected |
+| --- | --- |
+| `Case status` | `failed` |
+| `Error contains` | `Found empty or invalid content at path` |
+
+### Case 8: Shared directory (sharedDirs)
+
+- Folder and patient id: `40e525e1-fa2e-41cc-8431-b7f57b6fb9ae`
+- Check: Observation.encounter resolves only through
+  `validation.options.sharedDirs` (`shared-resources`).
+- Expected counts: 3 resources, 0 errors, 0 warnings
+- Without `sharedDirs` the same case reports one `ERR_DANGLING_REFERENCE`
+  (`Encounter/<shared id>`).
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| none | none | - | - | - | - |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `0` |
+| `Finished Encounters` | `[]` |
+| `Has Finished Encounter` | `false` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[b2998e8a-8773-48a2-8af5-eef79258e71c]` |
+| `Patient` | `Patient(id=40e525e1-fa2e-41cc-8431-b7f57b6fb9ae)` |
+
+### Case 9: Bundle style
+
+- Folder and patient id: `3e5a1425-176e-48be-88a1-1c270f624a4f`
+- Check: Patient, Encounter and Observation as entries of one collection Bundle.
+- Expected counts: 4 resources, 0 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| none | none | - | - | - | - |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `0` |
+| `Finished Encounters` | `[]` |
+| `Has Finished Encounter` | `false` |
+| `Observation Count` | `0` |
+| `Observation Ids` | `[]` |
+| `Patient` | `null` |
+
+### Case 10: Multiple patients
+
+- Folder and patient id: `566b4784-dfd8-419a-8248-c08c87e4f35c`
+- Check: Two Patient resources in one folder.
+- Expected counts: 5 resources, at least 1 errors, 0 warnings
+- Optional finding codes: `ERR_PATIENT_MISMATCH`. It appears when the second
+  Patient is the one the validator picks; the pick, and so the file named in
+  `ERR_MULTIPLE_PATIENTS`, depends on directory listing order.
+- Optional finding codes: `ERR_MEASURE_REPORT_SUBJECT`. The MeasureReport
+  `subject` (and contained Parameters `subject`) name the folder id. When the
+  validator picks the second Patient it reports both as not matching that
+  Patient (two findings, `MeasureReport-f7c4f430-ca14-410c-a5fb-5d299721d922.json`
+  lines 16 and 47). Same ordering dependence as above.
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_MULTIPLE_PATIENTS` | any Patient file | - | any | contains multiple Patient resources |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=d67a4a38-d9b1-4ddf-ae6a-e8de1c5def5f)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[cc7ece9b-1df1-44ea-81e2-0df246ea0bf7]` |
+| `Patient` | `Patient(id=566b4784-dfd8-419a-8248-c08c87e4f35c)` |
+
+### Case 11: Encounter missing class (warning)
+
+- Folder and patient id: `45704560-7f9b-403d-a37f-75ef73eb7eb2`
+- Check: Encounter without `class`.
+- Expected counts: 4 resources, 0 errors, 1 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| WARNING | `WARN_MISSING_REQUIRED_FIELD` | `Encounter-490a0905-2c9e-478a-b27b-fe71d7d8e716.json` | `class` | 2 | is missing 'class' |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=490a0905-2c9e-478a-b27b-fe71d7d8e716)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[9810f878-263a-41f0-a9d9-f6bd80b278f9]` |
+| `Patient` | `Patient(id=45704560-7f9b-403d-a37f-75ef73eb7eb2)` |
+
+### Case 12: Bundle fullUrl mismatch (warning)
+
+- Folder and patient id: `ce2dff51-cd2e-4208-b18c-74159c1ec065`
+- Check: Encounter entry fullUrl is a different urn:uuid than its id.
+- Expected counts: 3 resources, 0 errors, 1 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| WARNING | `WARN_FULLURL_MISMATCH` | `Bundle-ce2dff51-cd2e-4208-b18c-74159c1ec065.json` | `entry[1].resource.fullUrl` | 30 | does not match resource |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `0` |
+| `Finished Encounters` | `[]` |
+| `Has Finished Encounter` | `false` |
+| `Observation Count` | `0` |
+| `Observation Ids` | `[]` |
+| `Patient` | `null` |

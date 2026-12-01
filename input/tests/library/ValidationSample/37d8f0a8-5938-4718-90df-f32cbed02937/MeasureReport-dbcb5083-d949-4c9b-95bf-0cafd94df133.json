@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "dbcb5083-d949-4c9b-95bf-0cafd94df133",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "06726333-a5ec-4a44-8fa6-5244329511fb-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "37d8f0a8-5938-4718-90df-f32cbed02937"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#06726333-a5ec-4a44-8fa6-5244329511fb-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Good case. One Patient, a finished Encounter and an Observation that references both. Expect no validation findings."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/37d8f0a8-5938-4718-90df-f32cbed02937"
+  }
+}

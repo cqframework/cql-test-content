@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "40e525e1-fa2e-41cc-8431-b7f57b6fb9ae",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-VS-8"
+    }
+  ],
+  "name": [
+    {
+      "family": "ValidSharedDir",
+      "given": [
+        "Val"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1980-01-01"
+}

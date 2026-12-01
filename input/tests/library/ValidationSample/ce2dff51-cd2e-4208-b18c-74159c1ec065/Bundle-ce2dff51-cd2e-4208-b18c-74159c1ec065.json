@@ -1,0 +1,50 @@
+{
+  "resourceType": "Bundle",
+  "id": "ce2dff51-cd2e-4208-b18c-74159c1ec065",
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:ce2dff51-cd2e-4208-b18c-74159c1ec065",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "ce2dff51-cd2e-4208-b18c-74159c1ec065",
+        "identifier": [
+          {
+            "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+            "value": "CTC-VS-13"
+          }
+        ],
+        "name": [
+          {
+            "family": "ValidFullUrlMismatch",
+            "given": [
+              "Val"
+            ]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1980-01-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:43040712-8eca-458a-b28e-f66263ab84f5",
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "e8738e8e-f333-451c-a786-c1317da0f8cb",
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "subject": {
+          "reference": "Patient/ce2dff51-cd2e-4208-b18c-74159c1ec065"
+        },
+        "period": {
+          "start": "2026-03-10T09:00:00.000Z",
+          "end": "2026-03-10T10:00:00.000Z"
+        }
+      }
+    }
+  ]
+}

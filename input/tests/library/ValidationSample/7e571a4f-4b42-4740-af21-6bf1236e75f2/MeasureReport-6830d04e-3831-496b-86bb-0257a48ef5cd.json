@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "6830d04e-3831-496b-86bb-0257a48ef5cd",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "deae6561-2d2a-457a-b82b-327222ab4430-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "7e571a4f-4b42-4740-af21-6bf1236e75f2"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#deae6561-2d2a-457a-b82b-327222ab4430-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Dangling reference. Observation.encounter points at an Encounter id that is not in the test case. Expect ERR_DANGLING_REFERENCE."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/7e571a4f-4b42-4740-af21-6bf1236e75f2"
+  }
+}
