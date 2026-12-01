@@ -5,12 +5,31 @@ server: a FHIR Implementation Guide in the HL7 IG Publisher layout, with
 libraries, test cases, terminology, and documented expected results covering
 every extension and MCP feature.
 
-## Status
+## Libraries
 
-This repo is being bootstrapped. Only `LICENSE`, this README and `.gitignore`
-exist so far. The IG files, libraries, test cases and `EXPECTED.md` land in
-follow-up PRs. The layout below is the intended structure, not what is
-currently checked in.
+Ten libraries in `input/cql`, one per concern, with 35 test cases. Every
+expected result is in [EXPECTED.md](EXPECTED.md), in a section named after
+the library.
+
+| Library | Exercises | Tests | Cases |
+| --- | --- | --- | --- |
+| `CMS10FHIRSampleScreening` | Flagship measure: populations, valuesets, queries, interval and quantity math, library and test-case parameter tiers, a suite-level `Group` and `.madie` | `input/tests/measure/` | 6 |
+| `SampleCommon` | Shared functions, overloads and a fluent function; no tests of its own | none | 0 |
+| `CMS2FHIRSampleDebug` | Debugger: multi-line defines, nested function calls, a step into SampleCommon, a deep `with ... such that` query; `EXPECTED.md` has a debug walkthrough | `input/tests/measure/` | 3 |
+| `ParametersSample` | Every practical parameter type, with global, library, version-pinned and test-case tiers in `config.jsonc`, and a default nothing overrides | `input/tests/library/` | 4 |
+| `ValidationSample` | One case per test-case validation check, including `sharedDirs` and bundles | `input/tests/library/` | 12 |
+| `RuntimeErrorSample` | Defines that throw or return null at runtime, and how one error affects a case | `input/tests/library/` | 6 |
+| `CompileErrorSample` | Deliberate compile errors and warnings (diagnostics) and a failed suite run | `input/tests/library/` | 1 |
+| `FormattingSample` | Format Document: the exact formatter output is the expected result | `input/tests/library/` | 1 |
+| `FlatLayoutSample` | Flat test layout, `input/tests/<Lib>/` (layout warning) | `input/tests/` | 1 |
+| `StandardLayoutSample` | Standard capitalized test layout (no layout warning) | `input/tests/PlanDefinition/` | 1 |
+
+`FHIRHelpers` 4.1.0 is also in `input/cql`.
+
+Some content is broken on purpose: `CompileErrorSample` does not compile,
+`RuntimeErrorSample` and some `ValidationSample` cases fail when run, and
+`FormattingSample` is badly formatted. Their `EXPECTED.md` sections say what
+each failure should look like.
 
 ## Purpose
 
@@ -35,20 +54,23 @@ cql-test-content/
   README.md
   LICENSE
   .gitignore
-  EXPECTED.md               expected result of every define, every test case
+  EXPECTED.md               expected results for every library and test case
   input/
     cql-test-content.json   ImplementationGuide resource
     cql/                    libraries (*.cql) and cql-options.json
-    resources/
-      library/              Library resources
-      measure/              Measure-<Name>.json
     vocabulary/
       valueset/             local value sets (JSON)
     tests/
-      config.jsonc
+      config.jsonc          parameters, validation and run settings
       measure/<Measure>/<case-id>/
       library/<Library>/<case-id>/
+      shared-resources/     shared resources, read through sharedDirs
+      FlatLayoutSample/<case-id>/          layout deviation (flat)
+      PlanDefinition/StandardLayoutSample/<case-id>/
 ```
+
+There are no Library or Measure resources; the tools read the `.cql` files
+directly.
 
 - `ig.ini` names the IG resource (`input/cql-test-content.json`), the
   template (`fhir2.base.template#0.1.0`) and FHIR version 4.0.1. The CQL
@@ -106,7 +128,14 @@ In CI, check out submodules with `actions/checkout`:
 - Terminology is local, in `input/vocabulary/valueset`.
 - Test case folders are lowercase, the convention real CQF IGs use:
   `input/tests/measure/<Measure>/<case-id>/` and
-  `input/tests/library/<Library>/<case-id>/`.
+  `input/tests/library/<Library>/<case-id>/`. The two layout libraries are
+  the deliberate exceptions.
+- The case folder name is the Patient id. Every case has a MeasureReport
+  carrying its title (`cqm-testCaseDescription`), because that is where the
+  VS Code explorer reads it; library cases use one with no `group`.
+- Never add a folder that differs from an existing one only by case (for
+  example `Library/` next to `library/`). macOS and Windows clones cannot
+  hold both.
 - `EXPECTED.md` records every define's expected result and stays in sync
   with the content.
 
