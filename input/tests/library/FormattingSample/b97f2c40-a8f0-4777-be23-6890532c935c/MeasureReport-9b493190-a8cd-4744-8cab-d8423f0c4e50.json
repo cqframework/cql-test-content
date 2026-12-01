@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "9b493190-a8cd-4744-8cab-d8423f0c4e50",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "eedff02b-4442-4588-831c-cdc07b61b1b7-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "b97f2c40-a8f0-4777-be23-6890532c935c"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#eedff02b-4442-4588-831c-cdc07b61b1b7-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 1 (UntidyAdult). Adult female, born 1990-06-15. Exists so the badly formatted library also executes; the formatter must not change any define value."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/FormattingSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/b97f2c40-a8f0-4777-be23-6890532c935c"
+  }
+}

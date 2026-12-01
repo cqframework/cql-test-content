@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "6869081c-0462-4749-87f9-df2b72bc966c",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-CE-1"
+    }
+  ],
+  "name": [
+    {
+      "family": "CompileError",
+      "given": [
+        "Casey"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1985-03-20"
+}

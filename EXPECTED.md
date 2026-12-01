@@ -1146,3 +1146,485 @@ Execution:
 | `Observation Count` | `0` |
 | `Observation Ids` | `[]` |
 | `Patient` | `null` |
+
+## RuntimeErrorSample
+
+Library `RuntimeErrorSample` version `1.0.0`. Six library-style test cases
+under `input/tests/library/RuntimeErrorSample/`, each a Patient, zero to two
+Observations, and a minimal MeasureReport that carries the case description.
+The library compiles cleanly (no errors, no warnings) but some defines fail
+when they are evaluated. It is kept apart from the other libraries because a
+runtime error discards every result of its case.
+
+Observed with LS 5.1.0 (translator and engine 5.6.1) and cql-mcp 0.1.0-rc.2,
+through `cql_test_run_suite` and `cql_execute`.
+
+### Defines
+
+| Define | Kind | Behavior |
+| --- | --- | --- |
+| `Plain Number` | succeeds | `42` |
+| `Plain Text` | succeeds | `still here` |
+| `Patient Gender` | succeeds | the Patient's gender |
+| `Observation Count` | succeeds | number of Observations in the folder |
+| `Divide By Zero` | null | `1 / 0` returns null, no error |
+| `Integer Divide By Zero` | null | `1 div 0` returns null, no error |
+| `Modulo By Zero` | null | `1 mod 0` returns null, no error |
+| `Bad DateTime String` | null | `ToDateTime('not a date')` returns null |
+| `Bad Integer String` | null | `ToInteger('abc')` returns null |
+| `Bad Decimal String` | null | `ToDecimal('abc')` returns null |
+| `Empty Singleton` | null | `singleton from` an empty list returns null |
+| `Multi Singleton` | throws when armed | `singleton from` a two-element list |
+| `Strict Cast` | throws when armed | `cast` of an Integer to String |
+| `Message Error` | throws when armed | `Message(...)` with severity `'Error'` |
+| `Only Observation` | throws on data | `singleton from` the Observations |
+
+Armed means the Patient's gender selects the failing branch: `unknown` arms
+`Multi Singleton`, `male` arms `Strict Cast`, `other` arms `Message Error`,
+and `female` arms none. A define that is not armed returns a harmless value
+(`1`, `1` and `a`). The errors are armed by data instead of being
+unconditional so that most cases can still show what a success and a single
+failure look like. A truly unconditional error would fail every case.
+`Only Observation` throws when the folder has two or more Observations.
+
+### Runtime error behavior (all cases)
+
+- A define that throws wipes out every result of its case, including the
+  defines that succeeded and the `Patient` row. The case has no values at all.
+- `cql_test_run_suite` reports such a case as `failed`, never `errored`, with
+  the engine message as its only entry in `errors` and an empty `expressions`.
+- `cql_execute` reports `success: false` with one expression named `Error`
+  whose value is the engine message. The same entry is in `diagnostics`.
+  `logs` is empty.
+- The message never names the failing define, its library or its line. The
+  name `Error` is a fixed label, not a define.
+- When two defines would fail, only one error is reported. Case 6 shows that
+  `Message Error` is reported rather than `Only Observation`.
+- A bad case does not stop the suite: every case runs.
+- Batch failure summary of the full suite: `counts` is
+  `total 6, passed 1, failed 5, skipped 0, errored 0`. There is no other
+  summary field and no per-case title in the result.
+- The suite result echoes global config parameters in `parametersApplied`
+  (`Global Only Note`, `Ratio`, `Label`) although this library declares none
+  of them. It is harmless here.
+
+### Case 1: OneObservation
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f01`
+- Execution outcome: `passed`
+- Error essence: none
+- Setup: gender female (nothing armed), one Observation.
+
+| Define | Value |
+| --- | --- |
+| `Plain Number` | `42` |
+| `Plain Text` | `still here` |
+| `Patient Gender` | `female` |
+| `Observation Count` | `1` |
+| `Divide By Zero` | `null` |
+| `Integer Divide By Zero` | `null` |
+| `Modulo By Zero` | `null` |
+| `Bad DateTime String` | `null` |
+| `Bad Integer String` | `null` |
+| `Bad Decimal String` | `null` |
+| `Empty Singleton` | `null` |
+| `Multi Singleton` | `1` |
+| `Strict Cast` | `a` |
+| `Message Error` | `1` |
+| `Only Observation` | `Observation(id=7c3e9d10-5a4b-4e62-8b01-0a1b2c3d6101)` |
+| `Patient` | `Patient(id=7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f01)` |
+
+### Case 2: TwoObservations
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f02`
+- Execution outcome: `failed`
+- Error essence: `Expected a list with at most one element`
+- Setup: gender female, two Observations. Only `Only Observation` throws.
+- Defines returned: none. Even the succeeding defines are lost.
+
+### Case 3: MessageError
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f03`
+- Execution outcome: `failed`
+- Error essence: `CTC-ERR: Deliberate runtime error`
+- Setup: gender other, one Observation. Only `Message Error` throws.
+- Defines returned: none.
+- The full message is the text, a newline, then the `Message` source value
+  (`CTC-ERR: Deliberate runtime error\n1`). The code `CTC-ERR` is part of it.
+
+### Case 4: MultiSingleton
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f04`
+- Execution outcome: `failed`
+- Error essence: `Expected a list with at most one element`
+- Setup: gender unknown, one Observation. Only `Multi Singleton` throws.
+- Defines returned: none.
+- The message is the same as in case 2, so the message alone cannot tell which
+  define failed.
+
+### Case 5: StrictCast
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f05`
+- Execution outcome: `failed`
+- Error essence: `Cannot cast 1 to`
+- Setup: gender male, one Observation. Only `Strict Cast` throws.
+- Defines returned: none.
+- The full message is `Cannot cast 1 to org.hl7.elm.r1.NamedTypeSpecifier@<hash>.`
+  The `<hash>` changes on every run, and the type is not printed by name
+  (engine message quirk). Match only the stable prefix.
+
+### Case 6: TwoErrors
+
+- Folder and patient id: `7c3e9d10-5a4b-4e62-8b01-0a1b2c3d5f06`
+- Execution outcome: `failed`
+- Error essence: `CTC-ERR: Deliberate runtime error`
+- Setup: gender other, two Observations. Both `Message Error` and
+  `Only Observation` would throw. Only the first is reported. Defines appear
+  to be evaluated in alphabetical order (the result lists are sorted that
+  way), so `Message Error` comes before `Only Observation`.
+- Defines returned: none.
+
+## CompileErrorSample
+
+`CompileErrorSample` is a library that does not compile, on purpose. Every
+flagged line in the CQL produces exactly one diagnostic (8 errors, 3
+warnings). Nothing in it executes. Use it to check squiggles, the Problems
+panel and the failure path of a run. It is not a template: do not fix it.
+
+Two sources report the diagnostics, and they agree on everything except the
+line base:
+
+- The language server (`textDocument/publishDiagnostics` after
+  `textDocument/didOpen`) uses 0-indexed lines and characters.
+- `cql_validate` (cql-mcp) reports the same ranges with the line number
+  1-indexed (one higher); the characters are identical.
+
+Neither source emits anything for `FHIRHelpers` or for the other libraries
+because of this library, and compiling the other libraries emits nothing
+about it. There is no Info or hint-level diagnostic: `cql-options.json` sets
+`errorLevel` to Info, but this compiler version emits none of that
+severity for any construct tried. LS severity 1 is Error and 2 is Warning;
+`cql_validate` calls them `error` and `warning`.
+
+### Diagnostics
+
+| # | Severity | LSP range (line:char-line:char) | cql_validate range | Message contains | Caused by |
+| --- | --- | --- | --- | --- | --- |
+| 1 | error | 13:0-13:53 | 14:0-14:53 | Could not load source for library MissingLibrary | `include MissingLibrary` (ERROR 1) |
+| 2 | error | 23:24-23:36 | 24:24-24:36 | Could not resolve identifier NoSuchDefine | `NoSuchDefine` (ERROR 2) |
+| 3 | error | 26:24-26:31 | 27:24-27:31 | Could not resolve call to operator Add with signature (System.Integer, System.String) | `1 + 'a'` (ERROR 3) |
+| 4 | error | 29:22-29:38 | 30:22-30:38 | Could not resolve call to system operator Length.  Expected 1 arguments | `Length('a', 'b')` (ERROR 4) |
+| 5 | error | 32:25-32:34 | 33:25-33:34 | Could not resolve call to operator Length with signature (System.Integer) | `Length(5)` (ERROR 5) |
+| 6 | error | 35:27-35:52 | 36:27-36:52 | Could not resolve identifier Nope Codes | `"Nope Codes"` in the retrieve (ERROR 6) |
+| 7 | error | 38:27-38:44 | 39:27-39:44 | Could not resolve call to operator NoSuchFunction with signature (System.Integer) | `NoSuchFunction(1)` (ERROR 7) |
+| 8 | error | 41:35-41:49 | 42:35-42:49 | Member noSuchProperty not found for type Patient | `Patient.noSuchProperty` (ERROR 8) |
+| 9 | warning | 44:25-44:33 | 45:25-45:33 | The quantity unit '[IU]' is a UCUM arbitrary unit | `5 '[IU]'` (WARNING 1) |
+| 10 | warning | 47:23-47:49 | 48:23-48:49 | An alias identifier Valid Control is hiding another identifier of the same name | alias `"Valid Control"` in the query (WARNING 2) |
+| 11 | warning | 50:26-50:41 | 51:26-51:41 | String literal 'Valid Control' matches the identifier Valid Control | `'Valid Control'` (WARNING 3) |
+
+Counts: `cql_validate` reports `valid: false`, `errorCount: 8`,
+`warningCount: 3`. The LS publishes the same 11 diagnostics, 8 with severity
+1 and 3 with severity 2. The control define `Valid Control` produces nothing.
+
+Notes on what was tried and left out:
+
+- A reference to a member of the missing include (`Missing."Anything"`)
+  adds a second error ("Could not resolve identifier Missing"), so it is not
+  used. The include error stands alone.
+- A retrieve with a code path the type lacks, or with no primary code path,
+  gives two warnings per line, so it is not used.
+- `cql-options.json` has `DisableListDemotion` and `DisableListPromotion`,
+  so demotion and promotion do not warn; they are hard errors instead (for
+  example `({1,2}) = 1` is "Could not resolve call to operator Equal").
+
+### Case 1: LibraryDoesNotCompile
+
+- Folder and patient id: `6869081c-0462-4749-87f9-df2b72bc966c`
+- Check: a suite run of a library that fails to compile.
+
+Run outcome (`cql_test_run_suite`, suite `CompileErrorSample`):
+
+| Field | Expected |
+| --- | --- |
+| `counts` | total 1, passed 0, failed 1, skipped 0, errored 0 |
+| Case status | `failed` |
+| Case `expressions` | empty |
+| Case `errors` | one string starting `Library CompileErrorSample loaded, but had errors:` followed by the 8 error messages, joined with a comma and a space, in source order |
+
+The error string lists only the 8 errors. The 3 warnings are not part of it.
+`cql_execute` on the file returns `success: false` with the same text as a
+single `Error` expression. Config-global parameters (`Global Only Note`,
+`Ratio`, `Label`) still appear in `parametersApplied` with source
+`config-global`, although this library declares none of them.
+
+Batch failure summary: the extension's library batch (Execute CQL on several
+libraries, `library-batch.ts`) treats the failed execution as a failure,
+keeps going and shows one warning toast at the end. For a batch of 3
+libraries where only this one fails the text is
+`CQL execution finished — 1 of 3 libraries failed: CompileErrorSample (<n>s)`
+with an Open Logs button. This text comes from reading the source; it was
+not observed in a running VS Code.
+
+## FormattingSample
+
+Library `FormattingSample` version `1.0.0`. A deliberately badly formatted
+library that exercises Format Document (`textDocument/formatting`). It has one
+library-style test case under `input/tests/library/FormattingSample/`, a
+Patient plus a MeasureReport that carries the case description, so the
+library also executes. The point of the library is the source text, not the
+define values: the same defines must evaluate to the same values before and
+after formatting.
+
+### What the source gets wrong
+
+`input/cql/FormattingSample.cql` compiles with 0 errors and 0 warnings and is
+wrong on purpose:
+
+- Indentation: a tab-indented body, bodies indented by 6 and 4 spaces, an
+  `else` indented by a tab, a bare `if` at column 0, a mis-indented `case`.
+- Spacing: extra spaces around operators (`>=`, `=`, `>`), around
+  parentheses (`(  Value   Integer  )`, `(   21   )`, `( -5 )`), before the
+  define colon (`define "X" :`) and after `define` (`define   "X"`), and
+  no spaces in `Value*2`.
+- Blank lines: none between the header lines, two or three in other places,
+  none between the last defines.
+- Long single-line queries: `Long Query` (with, such that, where, return and
+  sort desc on one line) and the nested `Nested Query`.
+- Mixed-case identifiers that CQL allows: the function `"doubleIT"`, the
+  aliases `nUm` and `OtHeR`, the quoted define `"Mixed Case Define"`.
+- Comments in awkward places: a trailing line comment, a line comment after
+  an operand, a block comment glued to the end of a define, a block comment at
+  the start of a function body, a line comment between `else if` and `else`, a
+  block comment inside a nested query, and a line comment at the end of the
+  file.
+- A multi-line `if` / `else if` / `else` (`Pick Label`) and a multi-line
+  `case` (`Label Case`).
+- A query with `with` (such that), `where`, `return` and `sort`
+  (`Long Query`), and a nested query (`Nested Query`).
+
+Empirical limits of "badly formatted" (CQL is case-sensitive, checked with
+`cql_validate` on scratch probes):
+
+- Uppercase keywords do not compile (`LIBRARY`, `DEFINE` and so on give
+  `Syntax error at LIBRARY`). The file uses lowercase keywords.
+- The same alias or function written with different casing does not compile
+  (`Could not resolve identifier LEAD`, `Could not resolve call to operator
+  MYFN`). Each identifier is therefore mixed-case but spelled the same way
+  everywhere.
+- `Outer` is a keyword and cannot be an alias. A query source that is a bare
+  list selector needs parentheses (`({ 1, 2, 3 }) Lead`).
+
+### Expected formatter output
+
+The oracle below is exactly what the LS returns today for the whole file
+(`textDocument/formatting`, one whole-document edit; the options `tabSize`
+and `insertSpaces` change nothing). Line endings are normalised to `\n`
+before comparing, because the formatter itself emits mixed line endings (see
+Known issues). Trailing whitespace on some lines is part of the oracle.
+markdownlint accepts it inside the fence.
+
+```cql
+/*
+@description: Clearly fictional sample library, deliberately badly
+ formatted to exercise Format Document. The formatted result is in
+ EXPECTED.md.
+*/
+library FormattingSample version '1.0.0'
+
+using FHIR version '4.0.1'
+
+include FHIRHelpers version '4.1.0' called FHIRHelpers
+
+codesystem "LOINC": 'http://loinc.org'
+
+parameter "Period" Interval<Date>default Interval[@2026-01-01, @2027-01-01 )
+
+context Patient
+
+define "Is Adult":
+  AgeInYearsAt(start of "Period") >= 18   // trailing line comment
+
+
+define "Mixed Case Define":
+  Patient.gender = 'female'
+    and "Is Adult"   // comment after operand
+/* block comment between defines */
+
+
+
+define function "doubleIT"(Value Integer) returns Integer:
+    /* block comment in body */
+  
+  Value * 2
+
+define function "Pick Label"(N Integer) returns String:
+  if N < 0 then 'negative' 
+    else if N = 0 then 'zero'
+   // comment inside if
+  
+    else 'positive'
+
+define "Label Case":
+  case
+    when 1 < 0 then 'a'
+    when 2 > 1 then 'b' 
+    else 'c' end
+
+define "Long Query":
+  ( { 5, 3, 9, 1, 7, 4 } ) nUm
+    with ( { 3, 4, 5 } ) OtHeR
+      such that nUm = OtHeR
+    where nUm > 2
+      and nUm < 10
+    return nUm * 2
+    sort desc
+
+define "Nested Query":
+  ( { 1, 2, 3 } ) Lead
+    return ( ( { 10, 20 } ) inner  /* inline */
+        
+        return Lead + inner
+    )
+
+define "Quoted":
+  "Mixed Case Define"
+
+define "Call Mixed":
+  "doubleIT"(21)
+
+define "Label Of Minus Five":
+  "Pick Label"(- 5)
+
+// trailing file comment
+```
+
+### Case 1: UntidyAdult
+
+- Folder and patient id: `b97f2c40-a8f0-4777-be23-6890532c935c`
+- Patient: female, born 1990-06-15. The MeasureReport has no `group`, only the
+  case description.
+
+Defines are evaluated against the original file and again against the
+formatted output. Both give the same values.
+
+| Define | Expected value |
+| --- | --- |
+| `Patient` | `Patient(id=b97f2c40-a8f0-4777-be23-6890532c935c)` |
+| `Is Adult` | `true` |
+| `Mixed Case Define` | `true` |
+| `Label Case` | `b` |
+| `Long Query` | `[10, 8, 6]` |
+| `Nested Query` | `[[11, 21], [12, 22], [13, 23]]` |
+| `Quoted` | `true` |
+| `Call Mixed` | `42` |
+| `Label Of Minus Five` | `negative` |
+
+### Formatter facts
+
+- Idempotent: yes. Formatting the formatted output again returns identical
+  text (raw bytes, including the mixed line endings).
+- Comments preserved: yes, all 8 comments (the header block included) survive
+  with their text unchanged. Their placement is poor (see Known issues).
+- Semantics changed: no. The formatted text compiles with 0 errors and every
+  define above has the same value as before.
+- Options: `tabSize`, `insertSpaces` and empty options all give the same
+  output. The formatter always indents with 2 spaces.
+- File with a syntax error: the LS returns `null` (no edits) and the file is
+  left as is. Checked on scratch probes only (a stray `::` after a define
+  name, and a truncated `define "A": 1 +`).
+- File with only a semantic error (unresolved identifier): it is still
+  formatted, because the formatter needs a parse, not a successful compile.
+
+### Known issues (formatter behaviour as of cql-ls-server 5.1.0)
+
+The oracle records the output as it is. None of these are hidden.
+
+- Mixed line endings: most lines end with `\r\n` even though the input uses
+  `\n`, but output lines 1-4, 24, 29, 36, 70 and 71 end with a bare `\n`.
+  A file formatted by the LS therefore has mixed line endings.
+- Trailing whitespace is produced on output lines 31, 35, 38, 44 and 59
+  (a space after `'negative'`, a space after `'b'`, and whitespace-only
+  lines around comments).
+- `Interval<Date> default` is joined to `Interval<Date>default`. It still
+  compiles, but it is a lost space.
+- `Interval[..., @2027-01-01)` becomes `Interval[..., @2027-01-01 )`: a stray
+  space before the closing bracket.
+- `"Pick Label"( -5 )` becomes `"Pick Label"(- 5)`: a space is inserted
+  after the unary minus. Same value, but not what anyone writes.
+- Comment placement: the block comment in a function body is moved onto its own
+  line and followed by a whitespace-only line. The line comment between
+  `else if` and `else` loses its indentation and is followed by a
+  whitespace-only line. The inline block comment in `Nested Query` forces a
+  whitespace-only line before `return`. The trailing line comment in `Is Adult`
+  keeps its three leading spaces. The block comment between defines stays at
+  column 0 directly after the previous define and is followed by blank lines.
+- Blank lines are not normalised: runs of blank lines in the source are not
+  collapsed, and a define's blank-line count depends on the comments around it.
+- Spacing is added inside parentheses of query sources: `({ 5, 3 }) nUm`
+  becomes `( { 5, 3 } ) nUm`.
+- `case` output ends with `else 'c' end` on one line, and the nested query's
+  inner `return` is indented 8 spaces with the closing `)` at 4.
+
+## Layout deviation libraries
+
+These libraries show how the extension classifies a library's test folder.
+The classifier is `findTestCasesFolder` in
+`vscode-cql/src/model/igLayoutDetector.ts`. It runs once per library and has no
+repo-wide "project layout". Adding a folder never changes how another library
+is classified. Every other library in this repo uses lowercase `measure/` or
+`library/`, which the extension reports as `unknown-resource-type` (its
+standard list is case-sensitive: `Library`, `Measure`, `PlanDefinition`,
+`Questionnaire`, `ActivityDefinition`).
+
+Case-insensitive filesystems (macOS, Windows): a folder that differs from an
+existing one only by case cannot be added. So there is no `input/tests/Library/`
+or `input/tests/Measure/` here, and the standard layout is shown with
+`PlanDefinition/`. The classification in the table below is checked by
+`verify.mjs` against the real `igLayoutDetector.ts`.
+
+| Library | Test folder | Deviation kind | Explorer behaviour |
+| --- | --- | --- | --- |
+| `FlatLayoutSample` | `input/tests/FlatLayoutSample/` | `missing-resource-type` | Warning icon and Problems entry. Case still listed and runnable. |
+| `StandardLayoutSample` | `input/tests/PlanDefinition/StandardLayoutSample/` | none | No warning. |
+| `ParametersSample`, `ValidationSample`, `CMS10FHIRSampleScreening`, `CMS2FHIRSampleDebug` | `input/tests/library/` or `input/tests/measure/` | `unknown-resource-type` | Warning icon and Problems entry (unchanged by the libraries here). |
+
+Running: `cql_test_run_suite` takes `suiteRoot` as the folder that directly
+holds `<Library>/`, so the flat library uses `suiteRoot` `input/tests` and the
+standard one uses `input/tests/PlanDefinition`. With a different `suiteRoot` it
+finds 0 cases and does not error.
+
+### FlatLayoutSample
+
+- Folder: `input/tests/FlatLayoutSample/`
+- Expected deviation kind: `missing-resource-type`
+- Expected explorer behaviour: the library shows a deviation warning (flat
+  layout, no resource type level). Its case is found and shown with its title.
+- Suite root: `input/tests`
+
+#### Case 1: FlatCase
+
+- Folder and patient id: `3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e01`
+
+| Define | Expected value |
+| --- | --- |
+| `Gender` | `female` |
+| `Birth Year` | `1985` |
+| `Patient` | `Patient(id=3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e01)` |
+
+### StandardLayoutSample
+
+- Folder: `input/tests/PlanDefinition/StandardLayoutSample/`
+- Expected deviation kind: none
+- Expected explorer behaviour: no warning icon and no Problems entry. The case
+  is found and shown with its title.
+- Suite root: `input/tests/PlanDefinition`
+
+#### Case 1: StandardCase
+
+- Folder and patient id: `3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e02`
+
+| Define | Expected value |
+| --- | --- |
+| `Gender` | `male` |
+| `Birth Year` | `1972` |
+| `Patient` | `Patient(id=3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e02)` |

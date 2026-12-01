@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "b97f2c40-a8f0-4777-be23-6890532c935c",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-F-1"
+    }
+  ],
+  "name": [
+    {
+      "family": "Untidy",
+      "given": [
+        "Fiona"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1990-06-15"
+}

@@ -1,0 +1,31 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "71a0b2c3-1d2e-4f30-9a41-5b6c7d8e9f02",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 1 (StandardCase). Test folder under the capitalized PlanDefinition type folder. Born 1972-11-03."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/StandardLayoutSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e02"
+  }
+}

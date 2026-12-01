@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e02",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-L-2"
+    }
+  ],
+  "name": [
+    {
+      "family": "StandardLayout",
+      "given": [
+        "Layla"
+      ]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1972-11-03"
+}
