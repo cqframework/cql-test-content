@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "494d7c79-06fa-4d04-b075-f9b291acb76b",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-10-2"
+    }
+  ],
+  "name": [
+    {
+      "family": "DenomOnly",
+      "given": [
+        "Blake"
+      ]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1980-09-02"
+}

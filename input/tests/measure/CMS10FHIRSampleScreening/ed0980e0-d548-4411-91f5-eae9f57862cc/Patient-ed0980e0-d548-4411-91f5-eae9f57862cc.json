@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "ed0980e0-d548-4411-91f5-eae9f57862cc",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-10-6"
+    }
+  ],
+  "name": [
+    {
+      "family": "NumerPassX2",
+      "given": [
+        "Finley"
+      ]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1955-02-18"
+}

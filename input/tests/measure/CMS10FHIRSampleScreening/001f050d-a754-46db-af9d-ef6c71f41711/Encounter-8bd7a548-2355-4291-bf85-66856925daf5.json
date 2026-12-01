@@ -1,0 +1,28 @@
+{
+  "resourceType": "Encounter",
+  "id": "8bd7a548-2355-4291-bf85-66856925daf5",
+  "status": "finished",
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "AMB",
+    "display": "ambulatory"
+  },
+  "type": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "11429006",
+          "display": "Consultation (procedure)"
+        }
+      ]
+    }
+  ],
+  "subject": {
+    "reference": "Patient/001f050d-a754-46db-af9d-ef6c71f41711"
+  },
+  "period": {
+    "start": "2026-02-02T10:00:00.000Z",
+    "end": "2026-02-02T10:30:00.000Z"
+  }
+}

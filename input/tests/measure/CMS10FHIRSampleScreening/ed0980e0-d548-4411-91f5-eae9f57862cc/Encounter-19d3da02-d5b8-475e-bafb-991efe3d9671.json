@@ -1,0 +1,28 @@
+{
+  "resourceType": "Encounter",
+  "id": "19d3da02-d5b8-475e-bafb-991efe3d9671",
+  "status": "finished",
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "AMB",
+    "display": "ambulatory"
+  },
+  "type": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "185349003",
+          "display": "Encounter for check up (procedure)"
+        }
+      ]
+    }
+  ],
+  "subject": {
+    "reference": "Patient/ed0980e0-d548-4411-91f5-eae9f57862cc"
+  },
+  "period": {
+    "start": "2026-02-10T08:00:00.000Z",
+    "end": "2026-02-10T09:30:00.000Z"
+  }
+}

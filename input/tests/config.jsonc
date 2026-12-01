@@ -12,8 +12,40 @@
   "resultFormat": "individual",
 
   // Parameter overrides, in tiers (global, library, version-pinned and test
-  // case). Empty for now.
-  "parameters": [],
+  // case). Values are CQL literals. Merge order: global, then library, then
+  // test case (highest priority).
+  "parameters": [
+    {
+      // Library tier: applies to every test case of CMS10FHIRSampleScreening.
+      // Results report the parameter source as "config-library". It repeats
+      // the 2026 period of the CQL default but pins the UTC offset ("Z"), so
+      // the boundary case does not depend on the machine's time zone.
+      "library": "CMS10FHIRSampleScreening",
+      "parameters": [
+        {
+          "name": "Measurement Period",
+          "type": "Interval<DateTime>",
+          "value": "Interval[@2026-01-01T00:00:00.000Z, @2027-01-01T00:00:00.000Z)"
+        }
+      ],
+      // Test case tier (highest priority). Keys are test case folder names.
+      "testCases": {
+        // Case 5 (title EncounterBeforePeriod), the boundary case. Its only encounter ends
+        // 2025-12-31T23:30Z, 30 minutes before the library-tier period starts,
+        // so with that period it is not in the initial population. This
+        // override widens the period (2025-12-01 to 2027-01-01) so the
+        // encounter falls inside it and the case lands in the IP and
+        // denominator. Source reported as "config-test-case".
+        "7050aaee-eadf-48f8-94f1-29bb335b2114": [
+          {
+            "name": "Measurement Period",
+            "type": "Interval<DateTime>",
+            "value": "Interval[@2025-12-01T00:00:00.000Z, @2027-01-01T00:00:00.000Z)"
+          }
+        ]
+      }
+    }
+  ],
 
   // Test case validation.
   "validation": {

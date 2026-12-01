@@ -1,0 +1,54 @@
+{
+  "resourceType": "ValueSet",
+  "id": "office-visit",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/office-visit",
+  "version": "2026.1.0",
+  "name": "OfficeVisit",
+  "title": "Office Visit",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Clinical Quality Framework",
+  "description": "Fictional office visit encounter types (SNOMED CT).",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "185349003",
+            "display": "Encounter for check up (procedure)"
+          },
+          {
+            "code": "390906007",
+            "display": "Follow-up encounter (procedure)"
+          },
+          {
+            "code": "11429006",
+            "display": "Consultation (procedure)"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "timestamp": "2026-01-01T00:00:00Z",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "185349003",
+        "display": "Encounter for check up (procedure)"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "390906007",
+        "display": "Follow-up encounter (procedure)"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "11429006",
+        "display": "Consultation (procedure)"
+      }
+    ]
+  }
+}

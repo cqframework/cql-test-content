@@ -1,0 +1,119 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "29f9e37e-493e-4662-aada-1abaa6405a9f",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "e32b28d5-f84b-4075-bbd8-7802727498bc-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "001f050d-a754-46db-af9d-ef6c71f41711"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#e32b28d5-f84b-4075-bbd8-7802727498bc-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Age 63 at the start of the MP. Finished consultation 2026-02-02 10:00-10:30 and one systolic reading of 126 mm[Hg]. End stage renal disease (N18.6) since 2024-06-01, still active, so the patient is excluded from the denominator."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/CMS10FHIRSampleScreening",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "group": [
+    {
+      "id": "Group_1",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "count": 1
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "count": 1
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "count": 1
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "count": 0
+        }
+      ]
+    }
+  ],
+  "evaluatedResource": [
+    {
+      "reference": "Patient/001f050d-a754-46db-af9d-ef6c71f41711"
+    },
+    {
+      "reference": "Encounter/8bd7a548-2355-4291-bf85-66856925daf5"
+    },
+    {
+      "reference": "Observation/ee4c792c-21ac-42a1-8b38-3dfa9862153e"
+    },
+    {
+      "reference": "Condition/d4e4fbc9-fe2d-4110-bd9f-ad16d97bc0d8"
+    }
+  ]
+}

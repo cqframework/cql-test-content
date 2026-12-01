@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "07a9d0b9-c0a5-445f-8e45-366bae0cda95",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-10-1"
+    }
+  ],
+  "name": [
+    {
+      "family": "NumerPass",
+      "given": [
+        "Avery"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1971-05-14"
+}

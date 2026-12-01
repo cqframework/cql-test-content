@@ -1,0 +1,54 @@
+{
+  "resourceType": "ValueSet",
+  "id": "advanced-illness",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/advanced-illness",
+  "version": "2026.1.0",
+  "name": "AdvancedIllness",
+  "title": "Advanced Illness",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Clinical Quality Framework",
+  "description": "Fictional advanced illness conditions that exclude a patient from the denominator (ICD-10-CM).",
+  "compose": {
+    "include": [
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "concept": [
+          {
+            "code": "N18.6",
+            "display": "End stage renal disease"
+          },
+          {
+            "code": "I50.84",
+            "display": "End stage heart failure"
+          },
+          {
+            "code": "Z51.5",
+            "display": "Encounter for palliative care"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "timestamp": "2026-01-01T00:00:00Z",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "N18.6",
+        "display": "End stage renal disease"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "I50.84",
+        "display": "End stage heart failure"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "Z51.5",
+        "display": "Encounter for palliative care"
+      }
+    ]
+  }
+}
