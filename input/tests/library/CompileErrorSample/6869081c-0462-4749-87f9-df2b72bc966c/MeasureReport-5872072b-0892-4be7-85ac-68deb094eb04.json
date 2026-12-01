@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "5872072b-0892-4be7-85ac-68deb094eb04",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "09ee31d1-20d4-4f60-b0d1-a4e184d584db-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "6869081c-0462-4749-87f9-df2b72bc966c"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#09ee31d1-20d4-4f60-b0d1-a4e184d584db-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 1 (LibraryDoesNotCompile). The library has deliberate compile errors, so the run fails before any define is evaluated. Shows the failure path of a suite run. Born 1985-03-20."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/CompileErrorSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/6869081c-0462-4749-87f9-df2b72bc966c"
+  }
+}

@@ -1283,3 +1283,84 @@ failure look like. A truly unconditional error would fail every case.
   to be evaluated in alphabetical order (the result lists are sorted that
   way), so `Message Error` comes before `Only Observation`.
 - Defines returned: none.
+
+## CompileErrorSample
+
+`CompileErrorSample` is a library that does not compile, on purpose. Every
+flagged line in the CQL produces exactly one diagnostic (8 errors, 3
+warnings). Nothing in it executes. Use it to check squiggles, the Problems
+panel and the failure path of a run. It is not a template: do not fix it.
+
+Two sources report the diagnostics, and they agree on everything except the
+line base:
+
+- The language server (`textDocument/publishDiagnostics` after
+  `textDocument/didOpen`) uses 0-indexed lines and characters.
+- `cql_validate` (cql-mcp) reports the same ranges with the line number
+  1-indexed (one higher); the characters are identical.
+
+Neither source emits anything for `FHIRHelpers` or for the other libraries
+because of this library, and compiling the other libraries emits nothing
+about it. There is no Info or hint-level diagnostic: `cql-options.json` sets
+`errorLevel` to Info, but this compiler version emits none of that
+severity for any construct tried. LS severity 1 is Error and 2 is Warning;
+`cql_validate` calls them `error` and `warning`.
+
+### Diagnostics
+
+| # | Severity | LSP range (line:char-line:char) | cql_validate range | Message contains | Caused by |
+| --- | --- | --- | --- | --- | --- |
+| 1 | error | 13:0-13:53 | 14:0-14:53 | Could not load source for library MissingLibrary | `include MissingLibrary` (ERROR 1) |
+| 2 | error | 23:24-23:36 | 24:24-24:36 | Could not resolve identifier NoSuchDefine | `NoSuchDefine` (ERROR 2) |
+| 3 | error | 26:24-26:31 | 27:24-27:31 | Could not resolve call to operator Add with signature (System.Integer, System.String) | `1 + 'a'` (ERROR 3) |
+| 4 | error | 29:22-29:38 | 30:22-30:38 | Could not resolve call to system operator Length.  Expected 1 arguments | `Length('a', 'b')` (ERROR 4) |
+| 5 | error | 32:25-32:34 | 33:25-33:34 | Could not resolve call to operator Length with signature (System.Integer) | `Length(5)` (ERROR 5) |
+| 6 | error | 35:27-35:52 | 36:27-36:52 | Could not resolve identifier Nope Codes | `"Nope Codes"` in the retrieve (ERROR 6) |
+| 7 | error | 38:27-38:44 | 39:27-39:44 | Could not resolve call to operator NoSuchFunction with signature (System.Integer) | `NoSuchFunction(1)` (ERROR 7) |
+| 8 | error | 41:35-41:49 | 42:35-42:49 | Member noSuchProperty not found for type Patient | `Patient.noSuchProperty` (ERROR 8) |
+| 9 | warning | 44:25-44:33 | 45:25-45:33 | The quantity unit '[IU]' is a UCUM arbitrary unit | `5 '[IU]'` (WARNING 1) |
+| 10 | warning | 47:23-47:49 | 48:23-48:49 | An alias identifier Valid Control is hiding another identifier of the same name | alias `"Valid Control"` in the query (WARNING 2) |
+| 11 | warning | 50:26-50:41 | 51:26-51:41 | String literal 'Valid Control' matches the identifier Valid Control | `'Valid Control'` (WARNING 3) |
+
+Counts: `cql_validate` reports `valid: false`, `errorCount: 8`,
+`warningCount: 3`. The LS publishes the same 11 diagnostics, 8 with severity
+1 and 3 with severity 2. The control define `Valid Control` produces nothing.
+
+Notes on what was tried and left out:
+
+- A reference to a member of the missing include (`Missing."Anything"`)
+  adds a second error ("Could not resolve identifier Missing"), so it is not
+  used. The include error stands alone.
+- A retrieve with a code path the type lacks, or with no primary code path,
+  gives two warnings per line, so it is not used.
+- `cql-options.json` has `DisableListDemotion` and `DisableListPromotion`,
+  so demotion and promotion do not warn; they are hard errors instead (for
+  example `({1,2}) = 1` is "Could not resolve call to operator Equal").
+
+### Case 1: LibraryDoesNotCompile
+
+- Folder and patient id: `6869081c-0462-4749-87f9-df2b72bc966c`
+- Check: a suite run of a library that fails to compile.
+
+Run outcome (`cql_test_run_suite`, suite `CompileErrorSample`):
+
+| Field | Expected |
+| --- | --- |
+| `counts` | total 1, passed 0, failed 1, skipped 0, errored 0 |
+| Case status | `failed` |
+| Case `expressions` | empty |
+| Case `errors` | one string starting `Library CompileErrorSample loaded, but had errors:` followed by the 8 error messages, joined with a comma and a space, in source order |
+
+The error string lists only the 8 errors. The 3 warnings are not part of it.
+`cql_execute` on the file returns `success: false` with the same text as a
+single `Error` expression. Config-global parameters (`Global Only Note`,
+`Ratio`, `Label`) still appear in `parametersApplied` with source
+`config-global`, although this library declares none of them.
+
+Batch failure summary: the extension's library batch (Execute CQL on several
+libraries, `library-batch.ts`) treats the failed execution as a failure,
+keeps going and shows one warning toast at the end. For a batch of 3
+libraries where only this one fails the text is
+`CQL execution finished — 1 of 3 libraries failed: CompileErrorSample (<n>s)`
+with an Open Logs button. This text comes from reading the source; it was
+not observed in a running VS Code.
