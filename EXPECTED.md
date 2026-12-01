@@ -1564,3 +1564,67 @@ The oracle records the output as it is. None of these are hidden.
   becomes `( { 5, 3 } ) nUm`.
 - `case` output ends with `else 'c' end` on one line, and the nested query's
   inner `return` is indented 8 spaces with the closing `)` at 4.
+
+## Layout deviation libraries
+
+These libraries show how the extension classifies a library's test folder.
+The classifier is `findTestCasesFolder` in
+`vscode-cql/src/model/igLayoutDetector.ts`. It runs once per library and has no
+repo-wide "project layout". Adding a folder never changes how another library
+is classified. Every other library in this repo uses lowercase `measure/` or
+`library/`, which the extension reports as `unknown-resource-type` (its
+standard list is case-sensitive: `Library`, `Measure`, `PlanDefinition`,
+`Questionnaire`, `ActivityDefinition`).
+
+Case-insensitive filesystems (macOS, Windows): a folder that differs from an
+existing one only by case cannot be added. So there is no `input/tests/Library/`
+or `input/tests/Measure/` here, and the standard layout is shown with
+`PlanDefinition/`. The classification in the table below is checked by
+`verify.mjs` against the real `igLayoutDetector.ts`.
+
+| Library | Test folder | Deviation kind | Explorer behaviour |
+| --- | --- | --- | --- |
+| `FlatLayoutSample` | `input/tests/FlatLayoutSample/` | `missing-resource-type` | Warning icon and Problems entry. Case still listed and runnable. |
+| `StandardLayoutSample` | `input/tests/PlanDefinition/StandardLayoutSample/` | none | No warning. |
+| `ParametersSample`, `ValidationSample`, `CMS10FHIRSampleScreening`, `CMS2FHIRSampleDebug` | `input/tests/library/` or `input/tests/measure/` | `unknown-resource-type` | Warning icon and Problems entry (unchanged by the libraries here). |
+
+Running: `cql_test_run_suite` takes `suiteRoot` as the folder that directly
+holds `<Library>/`, so the flat library uses `suiteRoot` `input/tests` and the
+standard one uses `input/tests/PlanDefinition`. With a different `suiteRoot` it
+finds 0 cases and does not error.
+
+### FlatLayoutSample
+
+- Folder: `input/tests/FlatLayoutSample/`
+- Expected deviation kind: `missing-resource-type`
+- Expected explorer behaviour: the library shows a deviation warning (flat
+  layout, no resource type level). Its case is found and shown with its title.
+- Suite root: `input/tests`
+
+#### Case 1: FlatCase
+
+- Folder and patient id: `3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e01`
+
+| Define | Expected value |
+| --- | --- |
+| `Gender` | `female` |
+| `Birth Year` | `1985` |
+| `Patient` | `Patient(id=3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e01)` |
+
+### StandardLayoutSample
+
+- Folder: `input/tests/PlanDefinition/StandardLayoutSample/`
+- Expected deviation kind: none
+- Expected explorer behaviour: no warning icon and no Problems entry. The case
+  is found and shown with its title.
+- Suite root: `input/tests/PlanDefinition`
+
+#### Case 1: StandardCase
+
+- Folder and patient id: `3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e02`
+
+| Define | Expected value |
+| --- | --- |
+| `Gender` | `male` |
+| `Birth Year` | `1972` |
+| `Patient` | `Patient(id=3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e02)` |
