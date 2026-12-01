@@ -15,6 +15,131 @@
   // case). Values are CQL literals. Merge order: global, then library, then
   // test case (highest priority).
   "parameters": [
+
+    // ------------------------------------------------------------------
+    // ParametersSample (library-style test cases under
+    // input/tests/library/ParametersSample/). The blocks below exercise every
+    // parameter tier. Precedence, lowest to highest:
+    //   CQL default < global < library (version-less and version-pinned
+    //   blocks, merged in file order, the later block wins) < test case.
+    // Reported sources: "config-global", "config-library" (both library
+    // blocks), "config-test-case", and "default" (no config entry).
+    // Parameters with no entry in any tier keep their CQL default (or null
+    // when the CQL declares none).
+    // KNOWN LS BEHAVIOR: all values of one run are evaluated together, so one
+    // bad literal drops EVERY config parameter for that case with only a
+    // server-log warning (see EXPECTED.md).
+    // ------------------------------------------------------------------
+
+    // Global tier: no "library" field, so it applies to every library in the
+    // workspace. Only parameter names unique to ParametersSample are used, so
+    // CMS10FHIRSampleScreening results stay unchanged. Source: "config-global".
+    {
+      "name": "Global Only Note",
+      "type": "String",
+      "value": "'from-global'"
+    },
+    // Beaten by the library tier below (Ratio is 0.25 there).
+    {
+      "name": "Ratio",
+      "type": "Decimal",
+      "value": "0.1"
+    },
+    // Beaten by the library tier below (Label is 'library' there).
+    {
+      "name": "Label",
+      "type": "String",
+      "value": "'global'"
+    },
+
+    // Library tier, version-less: applies to every version of
+    // ParametersSample. Source: "config-library".
+    {
+      "library": "ParametersSample",
+      "parameters": [
+        { "name": "Threshold", "type": "Integer", "value": "20" },
+        { "name": "Ratio", "type": "Decimal", "value": "0.25" },
+        { "name": "Label", "type": "String", "value": "'library'" },
+        { "name": "Enabled", "type": "Boolean", "value": "false" },
+        { "name": "Allowed Labels", "type": "List<String>", "value": "{ 'gamma', 'delta', 'pinned-1.0.0' }" }
+      ],
+      // Test case tier of this block. It beats the library tier of every
+      // block, whichever block comes first in the file.
+      "testCases": {
+        // Case 2 (CaseOverrideLibraryBlock).
+        "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e02": [
+          { "name": "Threshold", "type": "Integer", "value": "30" },
+          { "name": "Label", "type": "String", "value": "'case-B-library-block'" },
+          { "name": "Dose", "type": "Quantity", "value": "12.5 'mg'" }
+        ],
+        // Case 4 (CaseOverrideBothBlocks). Threshold is also set for case 4
+        // in the pinned block below, which comes later in the file and wins.
+        "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04": [
+          { "name": "Threshold", "type": "Integer", "value": "40" },
+          { "name": "Label", "type": "String", "value": "'case-D-library-block'" }
+        ]
+      }
+    },
+
+    // Library tier, version-pinned: "version" must equal the library's
+    // declared version exactly (1.0.0 here). It matches, so it applies. It is
+    // NOT more specific than the block above: matching blocks are simply
+    // concatenated in file order, so for the same name this later block wins.
+    // Source: "config-library" (the same as the version-less block).
+    {
+      "library": "ParametersSample",
+      "version": "1.0.0",
+      "parameters": [
+        { "name": "Label", "type": "String", "value": "'pinned-1.0.0'" },
+        { "name": "Big Count", "type": "Long", "value": "7000000000L" },
+        { "name": "Age Band", "type": "Interval<Integer>", "value": "Interval[21, 65]" },
+        { "name": "Start Date", "type": "Date", "value": "@2026-06-15" }
+      ],
+      "testCases": {
+        // Case 3 (CaseOverridePinnedBlock): one override per CQL type that
+        // the LS can evaluate from a literal. Code and Concept are written as
+        // instance selectors because the literal is evaluated in a
+        // throw-away library that has no codesystem declarations.
+        "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e03": [
+          { "name": "Label", "type": "String", "value": "'case-C-pinned-block'" },
+          { "name": "Start Instant", "type": "DateTime", "value": "@2026-06-15T10:00:00.000Z" },
+          { "name": "Opening Time", "type": "Time", "value": "@T07:30:00.000" },
+          { "name": "Primary Code", "type": "Code", "value": "Code { code: '8462-4', system: 'http://loinc.org', display: 'Diastolic blood pressure' }" },
+          { "name": "Primary Concept", "type": "Concept", "value": "Concept { codes: { Code { code: '8462-4', system: 'http://loinc.org' } }, display: 'Diastolic only' }" },
+          { "name": "Date Window", "type": "Interval<Date>", "value": "Interval[@2026-06-01, @2026-07-01)" },
+          { "name": "Instant Window", "type": "Interval<DateTime>", "value": "Interval[@2026-06-01T00:00:00.000Z, @2026-07-01T00:00:00.000Z)" },
+          { "name": "Allowed Counts", "type": "List<Integer>", "value": "{ 10, 20 }" },
+          { "name": "Settings", "type": "Tuple", "value": "Tuple { Mode: 'lenient', Retries: 9 }" }
+        ],
+        // Case 4: beats the version-less block's Threshold of 40.
+        "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04": [
+          { "name": "Threshold", "type": "Integer", "value": "41" }
+        ]
+      }
+    },
+
+    // Library tier, version-pinned to a NON-matching version. ParametersSample
+    // is 1.0.0, so nothing in this block applies: not the library values and
+    // not the test case values. If any of it leaked, the 999 / 555 values
+    // would show up in EXPECTED.md.
+    {
+      "library": "ParametersSample",
+      "version": "2.0.0",
+      "parameters": [
+        { "name": "Threshold", "type": "Integer", "value": "999" },
+        { "name": "Label", "type": "String", "value": "'pinned-2.0.0'" },
+        { "name": "Never Overridden", "type": "Integer", "value": "999" },
+        { "name": "No Default", "type": "Integer", "value": "999" }
+      ],
+      "testCases": {
+        // Case 1 (DefaultsAndTiers) must see none of this.
+        "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e01": [
+          { "name": "Threshold", "type": "Integer", "value": "555" },
+          { "name": "Never Overridden", "type": "Integer", "value": "555" }
+        ]
+      }
+    },
+
     {
       // Library tier: applies to every test case of CMS10FHIRSampleScreening.
       // Results report the parameter source as "config-library". It repeats

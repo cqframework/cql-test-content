@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "3bebab99-fe93-4f75-9c2f-f1407d46ef2d",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "1a415771-5f7a-416a-89d5-2874bf270a3c-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#1a415771-5f7a-416a-89d5-2874bf270a3c-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 4 (CaseOverrideBothBlocks). Test-case overrides for the same parameter in both the version-less and the version-pinned block. The later block in the file wins. Born 1970-01-31."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ParametersSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04"
+  }
+}

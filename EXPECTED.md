@@ -486,3 +486,309 @@ worked around):
   though the Quantity overload is running, and an expression such as
   `ToString(reading.value)` fails with `Member value not found for type
   System.Code`. Plain `reading.value` and `reading.unit` evaluate correctly.
+
+## ParametersSample
+
+Library `ParametersSample` version `1.0.0`. Four library-style test cases under
+`input/tests/library/ParametersSample/`, each a Patient plus a MeasureReport
+that carries the case description. The library
+declares one parameter of every practical CQL type, each echoed by an
+`Echo ...` define, and derives a few more defines from them. The cases differ
+in which `input/tests/config.jsonc` tier wins for each parameter.
+
+### Parameter tiers and precedence
+
+Precedence, lowest to highest (verified by the four cases below):
+
+1. CQL default (reported nowhere, see below).
+2. Global tier: an entry with no `library` field. Applies to every library.
+3. Library tier: `parameters` of a block whose `library` matches. A block
+   with no `version` matches every version. A block with `version` matches
+   only when it equals the library's declared version exactly (`1.0.0`).
+4. Test case tier: `testCases.<patient id>` of any matching block. It beats
+   the library tier of every block, whichever block comes first in the file.
+
+Between the version-less and version-pinned blocks the rule is simply "later
+entry wins": all matching blocks are concatenated in file order and the last
+entry for a name is kept. A version pin is not more specific than a
+version-less block, it only filters. Case 4 shows it for the test case tier:
+`Threshold` is `40` in the version-less block and `41` in the later pinned
+block, and 41 wins. Reversing the order of the two blocks in the file would
+make 40 win.
+
+The block pinned to the non-matching version `2.0.0` contributes nothing:
+no `999` or `555` value appears anywhere below.
+
+How to read the matrix and the define tables:
+
+- Each matrix cell is the value the `Echo` define printed, then the
+  parameter source as reported in `parametersApplied` for that case alone.
+- Sources are `config-global`, `config-library` (both the version-less and
+  the version-pinned library blocks report it) and `config-test-case`.
+- `default` means the parameter does not appear in `parametersApplied`: the
+  CQL default was used (or null when there is none). The tools never report
+  a `default` entry themselves; the label is this file's convention.
+- `parametersApplied` of a whole-suite run is de-duplicated by name and
+  source across all cases, so it cannot show which case got what. Run the
+  suite with the other cases excluded (`excludeTestCases`) to get the
+  per-case view. `verify.mjs` does exactly that.
+- `Never Overridden` has a CQL default and no config entry anywhere, so it
+  is always `7` with source `default`.
+- `No Default` is declared without a default and has no config entry. The
+  LS accepts it, and it is `null` (the `No Default Or Fallback` define
+  returns `-1` through `Coalesce`).
+- `Global Only Note` comes from the global tier only. The global tier uses
+  names that exist only in `ParametersSample` (`Global Only Note`, `Ratio`,
+  `Label`). The global entries are still passed to every library, and
+  `CMS10FHIRSampleScreening`, which declares none of them, ignores them and
+  gives unchanged results. They do add three `config-global` rows to that
+  library's suite-level `parametersApplied`.
+- `Ratio` is `0.1` in the global tier and `0.25` in the library tier, so the
+  library tier wins. `Label` goes through all four levels (global
+  `'global'`, library `'library'`, pinned `'pinned-1.0.0'`, test case).
+- Dates and DateTimes are printed in UTC (`+00:00`). The CQL defaults and
+  all config DateTimes carry an explicit `Z`.
+- Printed intervals with an open end show the end point already stepped back
+  to its predecessor but still with `)`: the config value
+  `Interval[@2026-06-01, @2026-07-01)` prints as `[2026-06-01, 2026-06-30)`.
+  This is how the LS prints it (`Window Days` uses the CQL semantics and
+  gives 29). Compare these printed forms as is.
+
+Tool behavior found while building this batch:
+
+- A config value that cannot be evaluated drops ALL config parameters for
+  that run, not only the bad one. The LS evaluates every value of a run in
+  one throw-away CQL library; if that fails it logs a warning and runs with
+  no overrides at all, so every parameter silently falls back to its CQL
+  default. For example `Code '8462-4' from "LOINC"` fails there (the
+  codesystem is not declared in the throw-away library). Write `Code` and
+  `Concept` values as instance selectors, as `config.jsonc` does for case 3.
+- `cql-config.schema.json` lists only String, Integer, Decimal, Boolean,
+  DateTime, Date, Time, `Interval<DateTime>`, `Interval<Date>` and Quantity
+  as `type` values. `Long`, `Code`, `Concept`, `Interval<Integer>`, `List<...>`
+  and `Tuple` work in the LS and cql-mcp but editors flag them. The LS only
+  special-cases the schema's types; any other value is evaluated from the
+  literal.
+- The schema also lacks `resultFormat`, and describes `testCasesToExclude`
+  as objects with library, testCase and reason (the flagship file uses `[]`).
+- Library-style cases have no populations, so each case carries a minimal
+  MeasureReport (`MeasureReport-<uuid>.json`) next to its Patient. vscode-cql
+  reads a case title only from a MeasureReport, so the MeasureReport holds the
+  description (`cqm-testCaseDescription`, `valueMarkdown`) and the patient id
+  (contained Parameters `subject`). It has `status`, `type` `individual`,
+  `period`, a `subject` reference and the `measure` canonical
+  `http://fhir.org/guides/cqf/cql-test-content/Measure/ParametersSample`, and
+  no `group`. The MeasureReport is loaded as data but no define reads it, so
+  the expected values below are unchanged. The Patient carries no extension.
+
+Parameter source matrix (case by parameter):
+
+| Parameter | Case 1 | Case 2 | Case 3 | Case 4 |
+| --- | --- | --- | --- | --- |
+| `Enabled` | `false` config-library | `false` config-library | `false` config-library | `false` config-library |
+| `Threshold` | `20` config-library | `30` config-test-case | `20` config-library | `41` config-test-case |
+| `Big Count` | `7000000000` config-library | `7000000000` config-library | `7000000000` config-library | `7000000000` config-library |
+| `Ratio` | `0.25` config-library | `0.25` config-library | `0.25` config-library | `0.25` config-library |
+| `Label` | `pinned-1.0.0` config-library | `case-B-library-block` config-test-case | `case-C-pinned-block` config-test-case | `case-D-library-block` config-test-case |
+| `Start Date` | `2026-06-15` config-library | `2026-06-15` config-library | `2026-06-15` config-library | `2026-06-15` config-library |
+| `Start Instant` | `2026-03-01T08:30:00.000+00:00` default | `2026-03-01T08:30:00.000+00:00` default | `2026-06-15T10:00:00.000+00:00` config-test-case | `2026-03-01T08:30:00.000+00:00` default |
+| `Opening Time` | `T09:00:00.000` default | `T09:00:00.000` default | `T07:30:00.000` config-test-case | `T09:00:00.000` default |
+| `Dose` | `5 'mg'` default | `12.5 'mg'` config-test-case | `5 'mg'` default | `5 'mg'` default |
+| `Primary Code` | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` default | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` default | `Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }` config-test-case | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` default |
+| `Primary Concept` | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` default | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` default | `Concept { codes: [Code { code: 8462-4, system: http://loinc.org, version: null, display: null }] }` config-test-case | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` default |
+| `Age Band` | `[21, 65]` config-library | `[21, 65]` config-library | `[21, 65]` config-library | `[21, 65]` config-library |
+| `Date Window` | `[2026-01-01, 2026-12-31)` default | `[2026-01-01, 2026-12-31)` default | `[2026-06-01, 2026-06-30)` config-test-case | `[2026-01-01, 2026-12-31)` default |
+| `Instant Window` | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` default | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` default | `[2026-06-01T00:00:00.000+00:00, 2026-06-30T23:59:59.999+00:00)` config-test-case | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` default |
+| `Allowed Labels` | `[gamma, delta, pinned-1.0.0]` config-library | `[gamma, delta, pinned-1.0.0]` config-library | `[gamma, delta, pinned-1.0.0]` config-library | `[gamma, delta, pinned-1.0.0]` config-library |
+| `Allowed Counts` | `[1, 2, 3]` default | `[1, 2, 3]` default | `[10, 20]` config-test-case | `[1, 2, 3]` default |
+| `Settings` | `Tuple { Mode: strict, Retries: 3 }` default | `Tuple { Mode: strict, Retries: 3 }` default | `Tuple { Mode: lenient, Retries: 9 }` config-test-case | `Tuple { Mode: strict, Retries: 3 }` default |
+| `Global Only Note` | `from-global` config-global | `from-global` config-global | `from-global` config-global | `from-global` config-global |
+| `Never Overridden` | `7` default | `7` default | `7` default | `7` default |
+| `No Default` | `null` default | `null` default | `null` default | `null` default |
+
+### Case 1: DefaultsAndTiers
+
+- Folder and patient id: `5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e01`
+- Exercises: No test-case entry applies. A test-case entry exists only under
+  the non-matching 2.0.0 block and is ignored. Shows default, global,
+  library and version-pinned tiers.
+- Description extension: `cqm-testCaseDescription` on the MeasureReport
+
+| Define | Expected value |
+| --- | --- |
+| `Echo Enabled` | `false` |
+| `Echo Threshold` | `20` |
+| `Echo Big Count` | `7000000000` |
+| `Echo Ratio` | `0.25` |
+| `Echo Label` | `pinned-1.0.0` |
+| `Echo Start Date` | `2026-06-15` |
+| `Echo Start Instant` | `2026-03-01T08:30:00.000+00:00` |
+| `Echo Opening Time` | `T09:00:00.000` |
+| `Echo Dose` | `5 'mg'` |
+| `Echo Primary Code` | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` |
+| `Echo Primary Concept` | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` |
+| `Echo Age Band` | `[21, 65]` |
+| `Echo Date Window` | `[2026-01-01, 2026-12-31)` |
+| `Echo Instant Window` | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` |
+| `Echo Allowed Labels` | `[gamma, delta, pinned-1.0.0]` |
+| `Echo Allowed Counts` | `[1, 2, 3]` |
+| `Echo Settings` | `Tuple { Mode: strict, Retries: 3 }` |
+| `Echo Global Only Note` | `from-global` |
+| `Echo Never Overridden` | `7` |
+| `Echo No Default` | `null` |
+| `Threshold Doubled` | `40` |
+| `Big Count Plus One` | `7000000001` |
+| `Ratio Of Threshold` | `5.00` |
+| `Dose Doubled` | `10 'mg'` |
+| `Label In Allowed` | `true` |
+| `Allowed Counts Sum` | `6` |
+| `Threshold In Counts` | `false` |
+| `Age At Start Date` | `36` |
+| `Age In Band` | `true` |
+| `Start Date In Window` | `true` |
+| `Start Instant In Window` | `true` |
+| `Window Days` | `364` |
+| `Settings Mode Retries` | `strict:3` |
+| `Primary Code In Concept` | `true` |
+| `No Default Or Fallback` | `-1` |
+| `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e01)` |
+
+### Case 2: CaseOverrideLibraryBlock
+
+- Folder and patient id: `5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e02`
+- Exercises: Test-case entries in the version-less library block beat the
+  library and version-pinned tiers.
+- Description extension: `cqm-testCaseDescription` on the MeasureReport
+
+| Define | Expected value |
+| --- | --- |
+| `Echo Enabled` | `false` |
+| `Echo Threshold` | `30` |
+| `Echo Big Count` | `7000000000` |
+| `Echo Ratio` | `0.25` |
+| `Echo Label` | `case-B-library-block` |
+| `Echo Start Date` | `2026-06-15` |
+| `Echo Start Instant` | `2026-03-01T08:30:00.000+00:00` |
+| `Echo Opening Time` | `T09:00:00.000` |
+| `Echo Dose` | `12.5 'mg'` |
+| `Echo Primary Code` | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` |
+| `Echo Primary Concept` | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` |
+| `Echo Age Band` | `[21, 65]` |
+| `Echo Date Window` | `[2026-01-01, 2026-12-31)` |
+| `Echo Instant Window` | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` |
+| `Echo Allowed Labels` | `[gamma, delta, pinned-1.0.0]` |
+| `Echo Allowed Counts` | `[1, 2, 3]` |
+| `Echo Settings` | `Tuple { Mode: strict, Retries: 3 }` |
+| `Echo Global Only Note` | `from-global` |
+| `Echo Never Overridden` | `7` |
+| `Echo No Default` | `null` |
+| `Threshold Doubled` | `60` |
+| `Big Count Plus One` | `7000000001` |
+| `Ratio Of Threshold` | `7.50` |
+| `Dose Doubled` | `25.0 'mg'` |
+| `Label In Allowed` | `false` |
+| `Allowed Counts Sum` | `6` |
+| `Threshold In Counts` | `false` |
+| `Age At Start Date` | `41` |
+| `Age In Band` | `true` |
+| `Start Date In Window` | `true` |
+| `Start Instant In Window` | `true` |
+| `Window Days` | `364` |
+| `Settings Mode Retries` | `strict:3` |
+| `Primary Code In Concept` | `true` |
+| `No Default Or Fallback` | `-1` |
+| `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e02)` |
+
+### Case 3: CaseOverridePinnedBlock
+
+- Folder and patient id: `5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e03`
+- Exercises: Test-case entries in the version-pinned 1.0.0 block, one per CQL
+  type the LS can evaluate (DateTime, Time, Code, Concept, `Interval<Date>`,
+  `Interval<DateTime>`, `List<Integer>`, Tuple).
+- Description extension: `cqm-testCaseDescription` on the MeasureReport
+
+| Define | Expected value |
+| --- | --- |
+| `Echo Enabled` | `false` |
+| `Echo Threshold` | `20` |
+| `Echo Big Count` | `7000000000` |
+| `Echo Ratio` | `0.25` |
+| `Echo Label` | `case-C-pinned-block` |
+| `Echo Start Date` | `2026-06-15` |
+| `Echo Start Instant` | `2026-06-15T10:00:00.000+00:00` |
+| `Echo Opening Time` | `T07:30:00.000` |
+| `Echo Dose` | `5 'mg'` |
+| `Echo Primary Code` | `Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }` |
+| `Echo Primary Concept` | `Concept { codes: [Code { code: 8462-4, system: http://loinc.org, version: null, display: null }] }` |
+| `Echo Age Band` | `[21, 65]` |
+| `Echo Date Window` | `[2026-06-01, 2026-06-30)` |
+| `Echo Instant Window` | `[2026-06-01T00:00:00.000+00:00, 2026-06-30T23:59:59.999+00:00)` |
+| `Echo Allowed Labels` | `[gamma, delta, pinned-1.0.0]` |
+| `Echo Allowed Counts` | `[10, 20]` |
+| `Echo Settings` | `Tuple { Mode: lenient, Retries: 9 }` |
+| `Echo Global Only Note` | `from-global` |
+| `Echo Never Overridden` | `7` |
+| `Echo No Default` | `null` |
+| `Threshold Doubled` | `40` |
+| `Big Count Plus One` | `7000000001` |
+| `Ratio Of Threshold` | `5.00` |
+| `Dose Doubled` | `10 'mg'` |
+| `Label In Allowed` | `false` |
+| `Allowed Counts Sum` | `30` |
+| `Threshold In Counts` | `true` |
+| `Age At Start Date` | `25` |
+| `Age In Band` | `true` |
+| `Start Date In Window` | `true` |
+| `Start Instant In Window` | `true` |
+| `Window Days` | `29` |
+| `Settings Mode Retries` | `lenient:9` |
+| `Primary Code In Concept` | `true` |
+| `No Default Or Fallback` | `-1` |
+| `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e03)` |
+
+### Case 4: CaseOverrideBothBlocks
+
+- Folder and patient id: `5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04`
+- Exercises: Test-case entries for Threshold in both blocks: the later block
+  in the file (version-pinned) wins. The version-less block's test-case
+  Label still beats the pinned library-tier Label.
+- Description extension: `cqm-testCaseDescription` on the MeasureReport
+
+| Define | Expected value |
+| --- | --- |
+| `Echo Enabled` | `false` |
+| `Echo Threshold` | `41` |
+| `Echo Big Count` | `7000000000` |
+| `Echo Ratio` | `0.25` |
+| `Echo Label` | `case-D-library-block` |
+| `Echo Start Date` | `2026-06-15` |
+| `Echo Start Instant` | `2026-03-01T08:30:00.000+00:00` |
+| `Echo Opening Time` | `T09:00:00.000` |
+| `Echo Dose` | `5 'mg'` |
+| `Echo Primary Code` | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` |
+| `Echo Primary Concept` | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` |
+| `Echo Age Band` | `[21, 65]` |
+| `Echo Date Window` | `[2026-01-01, 2026-12-31)` |
+| `Echo Instant Window` | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` |
+| `Echo Allowed Labels` | `[gamma, delta, pinned-1.0.0]` |
+| `Echo Allowed Counts` | `[1, 2, 3]` |
+| `Echo Settings` | `Tuple { Mode: strict, Retries: 3 }` |
+| `Echo Global Only Note` | `from-global` |
+| `Echo Never Overridden` | `7` |
+| `Echo No Default` | `null` |
+| `Threshold Doubled` | `82` |
+| `Big Count Plus One` | `7000000001` |
+| `Ratio Of Threshold` | `10.25` |
+| `Dose Doubled` | `10 'mg'` |
+| `Label In Allowed` | `false` |
+| `Allowed Counts Sum` | `6` |
+| `Threshold In Counts` | `false` |
+| `Age At Start Date` | `56` |
+| `Age In Band` | `true` |
+| `Start Date In Window` | `true` |
+| `Start Instant In Window` | `true` |
+| `Window Days` | `364` |
+| `Settings Mode Retries` | `strict:3` |
+| `Primary Code In Concept` | `true` |
+| `No Default Or Fallback` | `-1` |
+| `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04)` |

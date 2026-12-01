@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "202e91a5-987b-42e9-9735-048056cea403",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "59003561-d634-40f9-bd2a-3b912af3481b-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e03"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#59003561-d634-40f9-bd2a-3b912af3481b-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 3 (CaseOverridePinnedBlock). Test-case overrides in the version-pinned 1.0.0 block, covering many CQL types. Born 2000-12-01."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ParametersSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e03"
+  }
+}
