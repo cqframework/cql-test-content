@@ -1,0 +1,54 @@
+{
+  "resourceType": "ValueSet",
+  "id": "blood-pressure-screening",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/blood-pressure-screening",
+  "version": "2026.1.0",
+  "name": "BloodPressureScreening",
+  "title": "Blood Pressure Screening",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Clinical Quality Framework",
+  "description": "Fictional systolic blood pressure screening observation codes (LOINC).",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "8480-6",
+            "display": "Systolic blood pressure"
+          },
+          {
+            "code": "8459-0",
+            "display": "Systolic blood pressure--sitting"
+          },
+          {
+            "code": "8460-8",
+            "display": "Systolic blood pressure--standing"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "timestamp": "2026-01-01T00:00:00Z",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "8480-6",
+        "display": "Systolic blood pressure"
+      },
+      {
+        "system": "http://loinc.org",
+        "code": "8459-0",
+        "display": "Systolic blood pressure--sitting"
+      },
+      {
+        "system": "http://loinc.org",
+        "code": "8460-8",
+        "display": "Systolic blood pressure--standing"
+      }
+    ]
+  }
+}

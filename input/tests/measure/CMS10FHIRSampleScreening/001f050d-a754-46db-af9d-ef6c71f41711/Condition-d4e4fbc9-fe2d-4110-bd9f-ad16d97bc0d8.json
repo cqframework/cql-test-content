@@ -1,0 +1,33 @@
+{
+  "resourceType": "Condition",
+  "id": "d4e4fbc9-fe2d-4110-bd9f-ad16d97bc0d8",
+  "clinicalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+        "code": "active"
+      }
+    ]
+  },
+  "verificationStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+        "code": "confirmed"
+      }
+    ]
+  },
+  "code": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "N18.6",
+        "display": "End stage renal disease"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/001f050d-a754-46db-af9d-ef6c71f41711"
+  },
+  "onsetDateTime": "2024-06-01"
+}

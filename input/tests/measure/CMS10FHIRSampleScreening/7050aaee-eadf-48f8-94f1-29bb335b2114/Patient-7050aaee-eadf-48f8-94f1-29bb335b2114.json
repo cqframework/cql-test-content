@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "7050aaee-eadf-48f8-94f1-29bb335b2114",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-10-5"
+    }
+  ],
+  "name": [
+    {
+      "family": "IppFailBoundary",
+      "given": [
+        "Emery"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1990-11-30"
+}

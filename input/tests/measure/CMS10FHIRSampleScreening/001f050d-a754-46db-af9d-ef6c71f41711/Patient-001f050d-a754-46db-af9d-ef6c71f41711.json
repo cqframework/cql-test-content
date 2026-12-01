@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "001f050d-a754-46db-af9d-ef6c71f41711",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-10-3"
+    }
+  ],
+  "name": [
+    {
+      "family": "DenexPass",
+      "given": [
+        "Casey"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1962-03-20"
+}

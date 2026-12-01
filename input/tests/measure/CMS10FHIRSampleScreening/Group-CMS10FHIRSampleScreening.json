@@ -1,0 +1,51 @@
+{
+  "resourceType": "Group",
+  "id": "CMS10FHIRSampleScreening",
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/artifact-testArtifact",
+      "valueCanonical": "http://fhir.org/guides/cqf/cql-test-content/Measure/CMS10FHIRSampleScreening"
+    }
+  ],
+  "active": true,
+  "type": "person",
+  "actual": true,
+  "member": [
+    {
+      "entity": {
+        "reference": "Patient/07a9d0b9-c0a5-445f-8e45-366bae0cda95",
+        "display": "ElevatedLatestReading NUMERPass"
+      }
+    },
+    {
+      "entity": {
+        "reference": "Patient/494d7c79-06fa-4d04-b075-f9b291acb76b",
+        "display": "NormalLatestReading DENOMOnly"
+      }
+    },
+    {
+      "entity": {
+        "reference": "Patient/001f050d-a754-46db-af9d-ef6c71f41711",
+        "display": "AdvancedIllnessExclusion DENEXPass"
+      }
+    },
+    {
+      "entity": {
+        "reference": "Patient/3b653007-c64c-4fed-951c-e8469b92e87b",
+        "display": "TooYoung IPPFail"
+      }
+    },
+    {
+      "entity": {
+        "reference": "Patient/7050aaee-eadf-48f8-94f1-29bb335b2114",
+        "display": "EncounterBeforePeriod IPPFailBoundary"
+      }
+    },
+    {
+      "entity": {
+        "reference": "Patient/ed0980e0-d548-4411-91f5-eae9f57862cc",
+        "display": "TwoReadingsLatestElevated NUMERPassX2"
+      }
+    }
+  ]
+}

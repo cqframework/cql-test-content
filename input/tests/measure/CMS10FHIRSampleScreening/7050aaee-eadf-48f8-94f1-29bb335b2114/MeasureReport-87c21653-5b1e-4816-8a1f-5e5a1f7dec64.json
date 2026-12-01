@@ -1,0 +1,116 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "87c21653-5b1e-4816-8a1f-5e5a1f7dec64",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/test-case-cqfm"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "45a780e8-941d-41c6-8514-914d5001864b-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "7050aaee-eadf-48f8-94f1-29bb335b2114"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#45a780e8-941d-41c6-8514-914d5001864b-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-testCaseDescription",
+      "valueMarkdown": "Age 35. Finished office visit ends 2025-12-31 23:30 UTC, 30 minutes before the 2026 MP starts, with a 130 mm[Hg] reading. With the 2026 MP the patient is not in the IP (all populations 0). config.jsonc overrides the MP for this case to 2025-12-01 through 2026-12-31 (test-case tier), so the expected values here are IP=1, DEN=1, DENEX=0, NUMER=0."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/CMS10FHIRSampleScreening",
+  "period": {
+    "start": "2025-12-01",
+    "end": "2026-12-31"
+  },
+  "group": [
+    {
+      "id": "Group_1",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "count": 1
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "count": 1
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "count": 0
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "count": 0
+        }
+      ]
+    }
+  ],
+  "evaluatedResource": [
+    {
+      "reference": "Patient/7050aaee-eadf-48f8-94f1-29bb335b2114"
+    },
+    {
+      "reference": "Encounter/4bd188cf-7c09-4b87-a6a1-1338a053e884"
+    },
+    {
+      "reference": "Observation/fb49c294-cdf1-4a36-87e6-3d434d6b0f5f"
+    }
+  ]
+}
