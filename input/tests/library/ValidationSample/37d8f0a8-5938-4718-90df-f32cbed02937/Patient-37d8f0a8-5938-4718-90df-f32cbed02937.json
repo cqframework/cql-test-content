@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "37d8f0a8-5938-4718-90df-f32cbed02937",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-VS-1"
+    }
+  ],
+  "name": [
+    {
+      "family": "ValidGood",
+      "given": [
+        "Val"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1980-01-01"
+}

@@ -1,0 +1,33 @@
+{
+  "resourceType": "Group",
+  "id": "CMS2FHIRSampleDebug",
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/artifact-testArtifact",
+      "valueCanonical": "http://fhir.org/guides/cqf/cql-test-content/Measure/CMS2FHIRSampleDebug"
+    }
+  ],
+  "active": true,
+  "type": "person",
+  "actual": true,
+  "member": [
+    {
+      "entity": {
+        "reference": "Patient/0ac25cfd-19d1-4539-9fd5-b476cae73cde",
+        "display": "LongVisitElevated NUMERPass"
+      }
+    },
+    {
+      "entity": {
+        "reference": "Patient/91501b09-a60f-44ea-a735-5b3c83e8c8b6",
+        "display": "ShortVisitElevated DENOMOnly"
+      }
+    },
+    {
+      "entity": {
+        "reference": "Patient/a1c4f02a-d839-40e9-8c4a-51ffb848da54",
+        "display": "TooYoung IPPFail"
+      }
+    }
+  ]
+}

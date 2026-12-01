@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "b00f1055-0aa2-48f2-8b5f-ce7ae8fe58b3",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "d3041096-dd37-450c-93a1-37c9f1c6a1e0-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "91074f1f-454b-4446-aa29-c62ab40f2cc9"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#d3041096-dd37-450c-93a1-37c9f1c6a1e0-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Duplicate resource ids. Two Observation files carry the same id. Expect ERR_DUPLICATE_ID on each file."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/91074f1f-454b-4446-aa29-c62ab40f2cc9"
+  }
+}

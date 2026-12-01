@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "ac8b21dd-5f96-41d2-b046-ae56301db135",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "a24d30cd-4f78-4236-b81d-051abb0135d5-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "ac2a6500-da7f-4830-bbb2-e03019ad9f5c"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#a24d30cd-4f78-4236-b81d-051abb0135d5-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "No Patient resource. The folder has an Encounter and an Observation but no Patient. Expect ERR_NO_PATIENT and dangling Patient references from the Encounter, the Observation and this MeasureReport."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/ac2a6500-da7f-4830-bbb2-e03019ad9f5c"
+  }
+}

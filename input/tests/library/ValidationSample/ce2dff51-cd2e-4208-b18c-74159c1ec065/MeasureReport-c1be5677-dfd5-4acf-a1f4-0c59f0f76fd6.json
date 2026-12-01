@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "c1be5677-dfd5-4acf-a1f4-0c59f0f76fd6",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "dee284d6-1c9b-43ea-ab8e-189c33779fdc-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "ce2dff51-cd2e-4208-b18c-74159c1ec065"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#dee284d6-1c9b-43ea-ab8e-189c33779fdc-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Bundle fullUrl mismatch. The Encounter entry fullUrl does not match its resource id. Expect WARN_FULLURL_MISMATCH."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/ce2dff51-cd2e-4208-b18c-74159c1ec065"
+  }
+}

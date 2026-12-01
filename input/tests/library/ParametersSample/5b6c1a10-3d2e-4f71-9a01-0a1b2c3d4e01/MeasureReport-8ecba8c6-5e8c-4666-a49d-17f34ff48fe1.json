@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "8ecba8c6-5e8c-4666-a49d-17f34ff48fe1",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "6632c7ab-524b-4a76-89e5-eed97d5a8f3b-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e01"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#6632c7ab-524b-4a76-89e5-eed97d5a8f3b-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 1 (DefaultsAndTiers). No test-case override applies. A test-case entry exists only under the non-matching version 2.0.0 block and must be ignored. Shows the default, global, library and version-pinned tiers. Born 1990-06-15."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ParametersSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e01"
+  }
+}

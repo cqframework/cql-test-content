@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "f7c4f430-ca14-410c-a5fb-5d299721d922",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "89e1a321-2de3-4e69-8719-7e95a4a67ed0-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "566b4784-dfd8-419a-8248-c08c87e4f35c"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#89e1a321-2de3-4e69-8719-7e95a4a67ed0-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Multiple patients. The folder holds two Patient resources. Expect ERR_MULTIPLE_PATIENTS."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/566b4784-dfd8-419a-8248-c08c87e4f35c"
+  }
+}

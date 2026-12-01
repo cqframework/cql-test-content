@@ -1,0 +1,17 @@
+{
+  "resourceType": "Encounter",
+  "id": "d67a4a38-d9b1-4ddf-ae6a-e8de1c5def5f",
+  "status": "finished",
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "AMB",
+    "display": "ambulatory"
+  },
+  "subject": {
+    "reference": "Patient/566b4784-dfd8-419a-8248-c08c87e4f35c"
+  },
+  "period": {
+    "start": "2026-03-10T09:00:00.000Z",
+    "end": "2026-03-10T10:00:00.000Z"
+  }
+}

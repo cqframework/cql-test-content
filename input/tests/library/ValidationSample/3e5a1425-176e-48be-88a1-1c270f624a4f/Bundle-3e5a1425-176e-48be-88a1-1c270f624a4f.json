@@ -1,0 +1,80 @@
+{
+  "resourceType": "Bundle",
+  "id": "3e5a1425-176e-48be-88a1-1c270f624a4f",
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:3e5a1425-176e-48be-88a1-1c270f624a4f",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "3e5a1425-176e-48be-88a1-1c270f624a4f",
+        "identifier": [
+          {
+            "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+            "value": "CTC-VS-9"
+          }
+        ],
+        "name": [
+          {
+            "family": "ValidBundle",
+            "given": [
+              "Val"
+            ]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1980-01-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:af8393dc-7921-4cec-9d5f-2bd232646312",
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "af8393dc-7921-4cec-9d5f-2bd232646312",
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "subject": {
+          "reference": "Patient/3e5a1425-176e-48be-88a1-1c270f624a4f"
+        },
+        "period": {
+          "start": "2026-03-10T09:00:00.000Z",
+          "end": "2026-03-10T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:abbad4d9-7fbb-4f1c-b70a-de2c7b4fdf2e",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "abbad4d9-7fbb-4f1c-b70a-de2c7b4fdf2e",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8480-6",
+              "display": "Systolic blood pressure"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/3e5a1425-176e-48be-88a1-1c270f624a4f"
+        },
+        "encounter": {
+          "reference": "Encounter/af8393dc-7921-4cec-9d5f-2bd232646312"
+        },
+        "effectiveDateTime": "2026-03-10T09:15:00.000Z",
+        "valueQuantity": {
+          "value": 120,
+          "unit": "mm[Hg]",
+          "system": "http://unitsofmeasure.org",
+          "code": "mm[Hg]"
+        }
+      }
+    }
+  ]
+}

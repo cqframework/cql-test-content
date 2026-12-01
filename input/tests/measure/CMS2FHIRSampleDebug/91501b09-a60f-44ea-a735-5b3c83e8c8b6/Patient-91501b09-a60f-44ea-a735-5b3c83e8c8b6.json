@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "91501b09-a60f-44ea-a735-5b3c83e8c8b6",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-2-2"
+    }
+  ],
+  "name": [
+    {
+      "family": "DebugDenomOnly",
+      "given": [
+        "Robin"
+      ]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1980-09-02"
+}

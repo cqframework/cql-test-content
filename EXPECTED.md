@@ -273,3 +273,876 @@ defines functions only; there is nothing to evaluate. Functions:
 | `FormatReading(reading System.Code)` | String. A Code with system `http://loinc.org`, code `8480-6` and display `Systolic blood pressure` gives `http://loinc.org 8480-6 (Systolic blood pressure)`. Overloaded. |
 | `EffectiveStart(obs FHIR.Observation)` | Fluent. DateTime start of `effective[x]`, or null. |
 | `DurationInMinutes(period Interval<DateTime>)` | Integer minutes in the interval; null when a boundary is null. |
+
+## CMS2FHIRSampleDebug
+
+Library `CMS2FHIRSampleDebug` version `1.0.0`. A fixture for the CQL debugger
+(VS Code debug UI and Debug Console, and the cql-mcp `cql_debug_*` tools). Three
+test cases under `input/tests/measure/CMS2FHIRSampleDebug/`, with a suite-level
+`Group-CMS2FHIRSampleDebug.json` and `.madie`. Each case has one
+MeasureReport (IP, DEN, NUMER; no DENEX group).
+
+What the library has for debugging:
+
+- Multi-line defines, so line breakpoints can sit on inner lines: `Age At
+  Period Start`, `Age In Range`, `Qualifying Encounters`, `Visit Labels`,
+  `Peak Label`.
+- Local functions, one calling another: `IsLongVisit` calls
+  `EncounterMinutes`, and `IsElevated` calls `SystolicOf`.
+- Cross-library calls into `SampleCommon`: `IsInRange` (from `Age In Range`),
+  `DurationInMinutes` (from `EncounterMinutes`) and `FormatReading` (from
+  `Peak Label`).
+- A deep query, `Elevated Visit Summaries`: a `let` with a nested query
+  (`Max([Observation] P where ... return ...)`), a `with` whose source is a
+  filtered retrieve, a second `with` over another define, `where`, a Tuple
+  `return` and `sort by`.
+
+Functions are not defines, so they have no row in the tables. The tables list
+every define in source order. Parameter source is `config-library` for every
+case when run as a suite (see `input/tests/config.jsonc`, which pins `Z`). The
+CQL default of `Measurement Period` has no UTC offset. The debug walkthrough
+below uses that default, because `cql_debug_start` with `parameters` hangs (see
+the known issues at the end).
+
+Parameter tiers:
+
+| Case | Measurement Period | Source |
+| --- | --- | --- |
+| 1 | 2026-01-01 to 2027-01-01 | `config-library` |
+| 2 | 2026-01-01 to 2027-01-01 | `config-library` |
+| 3 | 2026-01-01 to 2027-01-01 | `config-library` |
+
+### Debug Case 1: LongVisitElevated
+
+- Folder and patient id: `0ac25cfd-19d1-4539-9fd5-b476cae73cde`
+- Exercises: IP, denominator and numerator. A 60 minute visit with two
+  readings (152 and 128); the peak is 152.
+- Parameter source: `config-library`
+- Expected counts (MeasureReport): IP 1, DEN 1, NUMER 1
+- Description extension: `cqm-testCaseDescription`
+
+| Define | Expected value |
+| --- | --- |
+| `Age At Period Start` | `54` |
+| `Age In Range` | `true` |
+| `Qualifying Encounters` | `[Encounter(id=ce64ffd7-46ff-48b3-80f4-c20fde76cd14)]` |
+| `Long Visits` | `[Encounter(id=ce64ffd7-46ff-48b3-80f4-c20fde76cd14)]` |
+| `Visit Labels` | `[ce64ffd7-46ff-48b3-80f4-c20fde76cd14: 60 min]` |
+| `Elevated Visit Summaries` | `[Tuple { EncounterId: ce64ffd7-46ff-48b3-80f4-c20fde76cd14, Minutes: 60, Peak: 152 }]` |
+| `Peak Label` | `152 mm[Hg]` |
+| `Initial Population` | `true` |
+| `Denominator` | `true` |
+| `Numerator` | `true` |
+| `Patient` | `Patient(id=0ac25cfd-19d1-4539-9fd5-b476cae73cde)` |
+
+### Debug Case 2: ShortVisitElevated
+
+- Folder and patient id: `91501b09-a60f-44ea-a735-5b3c83e8c8b6`
+- Exercises: denominator without the numerator. The one visit lasts 20 minutes
+  and has an elevated reading (148), but `with "Long Visits"` filters the
+  visit out.
+- Parameter source: `config-library`
+- Expected counts (MeasureReport): IP 1, DEN 1, NUMER 0
+- Description extension: `cqm-testCaseDescription`
+
+| Define | Expected value |
+| --- | --- |
+| `Age At Period Start` | `45` |
+| `Age In Range` | `true` |
+| `Qualifying Encounters` | `[Encounter(id=a638d423-e10b-4238-8d85-a5f11bb6125a)]` |
+| `Long Visits` | `[]` |
+| `Visit Labels` | `[a638d423-e10b-4238-8d85-a5f11bb6125a: 20 min]` |
+| `Elevated Visit Summaries` | `[]` |
+| `Peak Label` | `none` |
+| `Initial Population` | `true` |
+| `Denominator` | `true` |
+| `Numerator` | `false` |
+| `Patient` | `Patient(id=91501b09-a60f-44ea-a735-5b3c83e8c8b6)` |
+
+### Debug Case 3: TooYoung
+
+- Folder and patient id: `a1c4f02a-d839-40e9-8c4a-51ffb848da54`
+- Exercises: not in the initial population (age 15). A 45 minute visit with a
+  150 reading still shows up in the query defines.
+- Parameter source: `config-library`
+- Expected counts (MeasureReport): IP 0, DEN 0, NUMER 0
+- Description extension: `cqm-testCaseDescription`
+
+| Define | Expected value |
+| --- | --- |
+| `Age At Period Start` | `15` |
+| `Age In Range` | `false` |
+| `Qualifying Encounters` | `[Encounter(id=d3556409-e24d-444e-9bcf-ba83600a3bf3)]` |
+| `Long Visits` | `[Encounter(id=d3556409-e24d-444e-9bcf-ba83600a3bf3)]` |
+| `Visit Labels` | `[d3556409-e24d-444e-9bcf-ba83600a3bf3: 45 min]` |
+| `Elevated Visit Summaries` | `[Tuple { EncounterId: d3556409-e24d-444e-9bcf-ba83600a3bf3, Minutes: 45, Peak: 150 }]` |
+| `Peak Label` | `150 mm[Hg]` |
+| `Initial Population` | `false` |
+| `Denominator` | `false` |
+| `Numerator` | `false` |
+| `Patient` | `Patient(id=a1c4f02a-d839-40e9-8c4a-51ffb848da54)` |
+
+### Debug walkthrough
+
+Observed with cql-mcp `cql_debug_*` tools (language server 5.1.0). Line numbers
+are 1-indexed lines of `input/cql/CMS2FHIRSampleDebug.cql`, or of
+`input/cql/SampleCommon.cql` where stated. A stop is written as `frame name`,
+`file:line:column-endLine:endColumn` of `topFrame`. The tools need the content
+project as the working directory (the MCP server is started with
+`CQL_MCP_WORKSPACE` set to it). `cql_debug_start` is given `testCaseDir` (the
+case folder) and `breakpoints`; the first `cql_debug_continue` returns the first
+stop. Breakpoints on a library other than `cqlFile` are set after start with
+`cql_debug_set_breakpoints` (its `lines` replace that file's earlier ones).
+The language server stops at the start of every sub-expression on a
+breakpoint line, not once per line, so one line can produce several stops.
+
+Session A, case 1 (`0ac25cfd-19d1-4539-9fd5-b476cae73cde`):
+
+1. Start with `breakpoints: [49]` (`"Age At Period Start",` inside the
+   multi-line `Age In Range`), then continue. Stop: `Age In Range`,
+   `CMS2FHIRSampleDebug.cql:49:5-49:26`, reason `breakpoint`. Scopes:
+   `Parameters`, `Locals`, `Resolved Defines`, `Test Case`. `Locals` is empty.
+   `Test Case` lists 5 resources (Encounter, MeasureReport, 2 Observations,
+   Patient). Evaluate `"Age At Period Start"` gives `54`.
+2. Set a breakpoint on `SampleCommon.cql` line 18 (the `IsInRange` body), then
+   step in. Cross-library stop: `IsInRange`, `SampleCommon.cql:18:3-18:33`,
+   reason `step`. `Locals`: `value=54`, `low=18`, `high=75`. Evaluate
+   `value >= low and value <= high` gives `true`.
+3. Step out. Stop: `Denominator`, `CMS2FHIRSampleDebug.cql:107:3-107:23`
+   (back in the calling library).
+4. Set `breakpoints` on `CMS2FHIRSampleDebug.cql` to line 78
+   (`return "SystolicOf"(P).value`, an inner line of the nested query inside
+   `let Peak`), then continue. Stop: `Elevated Visit Summaries`,
+   `CMS2FHIRSampleDebug.cql:78:18-78:39`. `Locals`: `Minutes=60`, `Peak=null`
+   (`Peak` is not computed yet), plus `E` and `P`. Evaluate `Minutes` gives
+   `60`, `"IsLongVisit"(E)` gives `true`, `"EncounterMinutes"(E)` gives `60`.
+5. Step in three times (function step-in):
+   1. `Elevated Visit Summaries`, `CMS2FHIRSampleDebug.cql:78:18-78:33` (the
+      call `"SystolicOf"(P)`).
+   2. `Elevated Visit Summaries`, `CMS2FHIRSampleDebug.cql:1:1-1:1` (a
+      synthetic stop with no real location, see the known issues).
+   3. `SystolicOf`, `CMS2FHIRSampleDebug.cql:37:3-37:51`, the function body
+      (line 37). Evaluate `O.status.value` gives `'final'`.
+6. Step out. Stop: `Elevated Visit Summaries`,
+   `CMS2FHIRSampleDebug.cql:76:11-77:52`, the `where` of the next `P`.
+7. Set breakpoints on `SampleCommon.cql` lines 25 and 51 and on
+   `CMS2FHIRSampleDebug.cql` line 111, then continue until a stop lands in
+   `SampleCommon.cql`. First such stop: `DurationInMinutes`,
+   `SampleCommon.cql:51:3-51:52` (called from `EncounterMinutes`, which the
+   `Minutes` `let` calls). `Locals` has `period` =
+   `[@2026-03-10T09:00:00.000+00:00, @2026-03-10T10:00:00.000+00:00]`.
+   Evaluate `minutes between start of period and end of period` gives `60`.
+8. Continue until the frame is `FormatReading`: `FormatReading`,
+   `SampleCommon.cql:25:3-25:47` (from `Peak Label`, the Quantity overload).
+   Evaluate `reading.value` gives `152` and `reading.unit` gives `'mm[Hg]'`.
+   Then `cql_debug_stop`.
+
+Session B, case 2 (`91501b09-a60f-44ea-a735-5b3c83e8c8b6`), a function calling a
+function:
+
+1. Start with `breakpoints: [62]` (`where "IsLongVisit"(E)` in `Long Visits`),
+   then continue. Stop: `Long Visits`, `CMS2FHIRSampleDebug.cql:62:5-62:27`.
+   Evaluate `E.id.value` gives `'a638d423-e10b-4238-8d85-a5f11bb6125a'`,
+   `"EncounterMinutes"(E)` gives `20`, `"IsLongVisit"(E)` gives `false`.
+2. Step in. Stop: `Long Visits`, `CMS2FHIRSampleDebug.cql:1:1-1:1`
+   (synthetic).
+3. Step in. Stop: `IsLongVisit`, `CMS2FHIRSampleDebug.cql:34:3-34:30`
+   (the function body, line 34).
+4. Step in. Stop: `IsLongVisit`, `CMS2FHIRSampleDebug.cql:34:3-34:24`
+   (the call `"EncounterMinutes"(E)`).
+5. Step in. Stop: `IsLongVisit`, `CMS2FHIRSampleDebug.cql:1:1-1:1`
+   (synthetic).
+6. Step in. Stop: `EncounterMinutes`, `CMS2FHIRSampleDebug.cql:29:3-31:4`
+   (the nested function, lines 29-31).
+7. Step out. Stop: `IsLongVisit`, `CMS2FHIRSampleDebug.cql:34:28-34:30`
+   (the literal `30`, after the call returned).
+8. Continue. Result `{"event":"terminated"}`; the session ends by itself. A
+   further `cql_debug_continue` is an error: `debug session not active; call
+   cql_debug_start first`.
+
+Session C, case 2 with `breakpoints: [86]` (the `such that` of `with "Long
+Visits"`, never reached because `Long Visits` is empty): continue returns
+`event: terminated` with a note starting `terminated without stopping: no
+breakpoint was hit`.
+
+Session D, case 3 with `breakpoints: []`: continue returns
+`{"event":"terminated","note":"terminated (no breakpoints set)"}`. Without
+breakpoints the run finishes during `cql_debug_start`, so
+`cql_debug_set_breakpoints` right after start fails with `DAP socket closed`.
+
+Debugger known issues found while writing this walkthrough (reported, not
+worked around):
+
+- `cql_debug_start` with `parameters` (array or object form, with or without a
+  UTC offset) leaves the debuggee hung: the first `cql_debug_continue` returns
+  `{"event":"timeout"}` and no stop ever arrives. The same happens with the
+  flagship library. Without `parameters` the CQL default is used and stops work.
+- Some stops report `line 1, column 1` (1:1-1:1) inside a function or define:
+  an implicit node (such as the conversion around a call) with no locator.
+- `Locals` in a frame includes variables of other defines' queries (for
+  example `E`, `Minutes`, `Peak` appear in a `SampleCommon` frame and in the
+  `Long Visits` frame).
+- In a `FormatReading` frame the local `reading` is typed `System.Code` even
+  though the Quantity overload is running, and an expression such as
+  `ToString(reading.value)` fails with `Member value not found for type
+  System.Code`. Plain `reading.value` and `reading.unit` evaluate correctly.
+
+## ParametersSample
+
+Library `ParametersSample` version `1.0.0`. Four library-style test cases under
+`input/tests/library/ParametersSample/`, each a Patient plus a MeasureReport
+that carries the case description. The library
+declares one parameter of every practical CQL type, each echoed by an
+`Echo ...` define, and derives a few more defines from them. The cases differ
+in which `input/tests/config.jsonc` tier wins for each parameter.
+
+### Parameter tiers and precedence
+
+Precedence, lowest to highest (verified by the four cases below):
+
+1. CQL default (reported nowhere, see below).
+2. Global tier: an entry with no `library` field. Applies to every library.
+3. Library tier: `parameters` of a block whose `library` matches. A block
+   with no `version` matches every version. A block with `version` matches
+   only when it equals the library's declared version exactly (`1.0.0`).
+4. Test case tier: `testCases.<patient id>` of any matching block. It beats
+   the library tier of every block, whichever block comes first in the file.
+
+Between the version-less and version-pinned blocks the rule is simply "later
+entry wins": all matching blocks are concatenated in file order and the last
+entry for a name is kept. A version pin is not more specific than a
+version-less block, it only filters. Case 4 shows it for the test case tier:
+`Threshold` is `40` in the version-less block and `41` in the later pinned
+block, and 41 wins. Reversing the order of the two blocks in the file would
+make 40 win.
+
+The block pinned to the non-matching version `2.0.0` contributes nothing:
+no `999` or `555` value appears anywhere below.
+
+How to read the matrix and the define tables:
+
+- Each matrix cell is the value the `Echo` define printed, then the
+  parameter source as reported in `parametersApplied` for that case alone.
+- Sources are `config-global`, `config-library` (both the version-less and
+  the version-pinned library blocks report it) and `config-test-case`.
+- `default` means the parameter does not appear in `parametersApplied`: the
+  CQL default was used (or null when there is none). The tools never report
+  a `default` entry themselves; the label is this file's convention.
+- `parametersApplied` of a whole-suite run is de-duplicated by name and
+  source across all cases, so it cannot show which case got what. Run the
+  suite with the other cases excluded (`excludeTestCases`) to get the
+  per-case view. `verify.mjs` does exactly that.
+- `Never Overridden` has a CQL default and no config entry anywhere, so it
+  is always `7` with source `default`.
+- `No Default` is declared without a default and has no config entry. The
+  LS accepts it, and it is `null` (the `No Default Or Fallback` define
+  returns `-1` through `Coalesce`).
+- `Global Only Note` comes from the global tier only. The global tier uses
+  names that exist only in `ParametersSample` (`Global Only Note`, `Ratio`,
+  `Label`). The global entries are still passed to every library, and
+  `CMS10FHIRSampleScreening`, which declares none of them, ignores them and
+  gives unchanged results. They do add three `config-global` rows to that
+  library's suite-level `parametersApplied`.
+- `Ratio` is `0.1` in the global tier and `0.25` in the library tier, so the
+  library tier wins. `Label` goes through all four levels (global
+  `'global'`, library `'library'`, pinned `'pinned-1.0.0'`, test case).
+- Dates and DateTimes are printed in UTC (`+00:00`). The CQL defaults and
+  all config DateTimes carry an explicit `Z`.
+- Printed intervals with an open end show the end point already stepped back
+  to its predecessor but still with `)`: the config value
+  `Interval[@2026-06-01, @2026-07-01)` prints as `[2026-06-01, 2026-06-30)`.
+  This is how the LS prints it (`Window Days` uses the CQL semantics and
+  gives 29). Compare these printed forms as is.
+
+Tool behavior found while building this batch:
+
+- A config value that cannot be evaluated drops ALL config parameters for
+  that run, not only the bad one. The LS evaluates every value of a run in
+  one throw-away CQL library; if that fails it logs a warning and runs with
+  no overrides at all, so every parameter silently falls back to its CQL
+  default. For example `Code '8462-4' from "LOINC"` fails there (the
+  codesystem is not declared in the throw-away library). Write `Code` and
+  `Concept` values as instance selectors, as `config.jsonc` does for case 3.
+- `cql-config.schema.json` lists only String, Integer, Decimal, Boolean,
+  DateTime, Date, Time, `Interval<DateTime>`, `Interval<Date>` and Quantity
+  as `type` values. `Long`, `Code`, `Concept`, `Interval<Integer>`, `List<...>`
+  and `Tuple` work in the LS and cql-mcp but editors flag them. The LS only
+  special-cases the schema's types; any other value is evaluated from the
+  literal.
+- The schema also lacks `resultFormat`, and describes `testCasesToExclude`
+  as objects with library, testCase and reason (the flagship file uses `[]`).
+- Library-style cases have no populations, so each case carries a minimal
+  MeasureReport (`MeasureReport-<uuid>.json`) next to its Patient. vscode-cql
+  reads a case title only from a MeasureReport, so the MeasureReport holds the
+  description (`cqm-testCaseDescription`, `valueMarkdown`) and the patient id
+  (contained Parameters `subject`). It has `status`, `type` `individual`,
+  `period`, a `subject` reference and the `measure` canonical
+  `http://fhir.org/guides/cqf/cql-test-content/Measure/ParametersSample`, and
+  no `group`. The MeasureReport is loaded as data but no define reads it, so
+  the expected values below are unchanged. The Patient carries no extension.
+
+Parameter source matrix (case by parameter):
+
+| Parameter | Case 1 | Case 2 | Case 3 | Case 4 |
+| --- | --- | --- | --- | --- |
+| `Enabled` | `false` config-library | `false` config-library | `false` config-library | `false` config-library |
+| `Threshold` | `20` config-library | `30` config-test-case | `20` config-library | `41` config-test-case |
+| `Big Count` | `7000000000` config-library | `7000000000` config-library | `7000000000` config-library | `7000000000` config-library |
+| `Ratio` | `0.25` config-library | `0.25` config-library | `0.25` config-library | `0.25` config-library |
+| `Label` | `pinned-1.0.0` config-library | `case-B-library-block` config-test-case | `case-C-pinned-block` config-test-case | `case-D-library-block` config-test-case |
+| `Start Date` | `2026-06-15` config-library | `2026-06-15` config-library | `2026-06-15` config-library | `2026-06-15` config-library |
+| `Start Instant` | `2026-03-01T08:30:00.000+00:00` default | `2026-03-01T08:30:00.000+00:00` default | `2026-06-15T10:00:00.000+00:00` config-test-case | `2026-03-01T08:30:00.000+00:00` default |
+| `Opening Time` | `T09:00:00.000` default | `T09:00:00.000` default | `T07:30:00.000` config-test-case | `T09:00:00.000` default |
+| `Dose` | `5 'mg'` default | `12.5 'mg'` config-test-case | `5 'mg'` default | `5 'mg'` default |
+| `Primary Code` | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` default | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` default | `Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }` config-test-case | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` default |
+| `Primary Concept` | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` default | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` default | `Concept { codes: [Code { code: 8462-4, system: http://loinc.org, version: null, display: null }] }` config-test-case | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` default |
+| `Age Band` | `[21, 65]` config-library | `[21, 65]` config-library | `[21, 65]` config-library | `[21, 65]` config-library |
+| `Date Window` | `[2026-01-01, 2026-12-31)` default | `[2026-01-01, 2026-12-31)` default | `[2026-06-01, 2026-06-30)` config-test-case | `[2026-01-01, 2026-12-31)` default |
+| `Instant Window` | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` default | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` default | `[2026-06-01T00:00:00.000+00:00, 2026-06-30T23:59:59.999+00:00)` config-test-case | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` default |
+| `Allowed Labels` | `[gamma, delta, pinned-1.0.0]` config-library | `[gamma, delta, pinned-1.0.0]` config-library | `[gamma, delta, pinned-1.0.0]` config-library | `[gamma, delta, pinned-1.0.0]` config-library |
+| `Allowed Counts` | `[1, 2, 3]` default | `[1, 2, 3]` default | `[10, 20]` config-test-case | `[1, 2, 3]` default |
+| `Settings` | `Tuple { Mode: strict, Retries: 3 }` default | `Tuple { Mode: strict, Retries: 3 }` default | `Tuple { Mode: lenient, Retries: 9 }` config-test-case | `Tuple { Mode: strict, Retries: 3 }` default |
+| `Global Only Note` | `from-global` config-global | `from-global` config-global | `from-global` config-global | `from-global` config-global |
+| `Never Overridden` | `7` default | `7` default | `7` default | `7` default |
+| `No Default` | `null` default | `null` default | `null` default | `null` default |
+
+### Case 1: DefaultsAndTiers
+
+- Folder and patient id: `5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e01`
+- Exercises: No test-case entry applies. A test-case entry exists only under
+  the non-matching 2.0.0 block and is ignored. Shows default, global,
+  library and version-pinned tiers.
+- Description extension: `cqm-testCaseDescription` on the MeasureReport
+
+| Define | Expected value |
+| --- | --- |
+| `Echo Enabled` | `false` |
+| `Echo Threshold` | `20` |
+| `Echo Big Count` | `7000000000` |
+| `Echo Ratio` | `0.25` |
+| `Echo Label` | `pinned-1.0.0` |
+| `Echo Start Date` | `2026-06-15` |
+| `Echo Start Instant` | `2026-03-01T08:30:00.000+00:00` |
+| `Echo Opening Time` | `T09:00:00.000` |
+| `Echo Dose` | `5 'mg'` |
+| `Echo Primary Code` | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` |
+| `Echo Primary Concept` | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` |
+| `Echo Age Band` | `[21, 65]` |
+| `Echo Date Window` | `[2026-01-01, 2026-12-31)` |
+| `Echo Instant Window` | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` |
+| `Echo Allowed Labels` | `[gamma, delta, pinned-1.0.0]` |
+| `Echo Allowed Counts` | `[1, 2, 3]` |
+| `Echo Settings` | `Tuple { Mode: strict, Retries: 3 }` |
+| `Echo Global Only Note` | `from-global` |
+| `Echo Never Overridden` | `7` |
+| `Echo No Default` | `null` |
+| `Threshold Doubled` | `40` |
+| `Big Count Plus One` | `7000000001` |
+| `Ratio Of Threshold` | `5.00` |
+| `Dose Doubled` | `10 'mg'` |
+| `Label In Allowed` | `true` |
+| `Allowed Counts Sum` | `6` |
+| `Threshold In Counts` | `false` |
+| `Age At Start Date` | `36` |
+| `Age In Band` | `true` |
+| `Start Date In Window` | `true` |
+| `Start Instant In Window` | `true` |
+| `Window Days` | `364` |
+| `Settings Mode Retries` | `strict:3` |
+| `Primary Code In Concept` | `true` |
+| `No Default Or Fallback` | `-1` |
+| `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e01)` |
+
+### Case 2: CaseOverrideLibraryBlock
+
+- Folder and patient id: `5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e02`
+- Exercises: Test-case entries in the version-less library block beat the
+  library and version-pinned tiers.
+- Description extension: `cqm-testCaseDescription` on the MeasureReport
+
+| Define | Expected value |
+| --- | --- |
+| `Echo Enabled` | `false` |
+| `Echo Threshold` | `30` |
+| `Echo Big Count` | `7000000000` |
+| `Echo Ratio` | `0.25` |
+| `Echo Label` | `case-B-library-block` |
+| `Echo Start Date` | `2026-06-15` |
+| `Echo Start Instant` | `2026-03-01T08:30:00.000+00:00` |
+| `Echo Opening Time` | `T09:00:00.000` |
+| `Echo Dose` | `12.5 'mg'` |
+| `Echo Primary Code` | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` |
+| `Echo Primary Concept` | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` |
+| `Echo Age Band` | `[21, 65]` |
+| `Echo Date Window` | `[2026-01-01, 2026-12-31)` |
+| `Echo Instant Window` | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` |
+| `Echo Allowed Labels` | `[gamma, delta, pinned-1.0.0]` |
+| `Echo Allowed Counts` | `[1, 2, 3]` |
+| `Echo Settings` | `Tuple { Mode: strict, Retries: 3 }` |
+| `Echo Global Only Note` | `from-global` |
+| `Echo Never Overridden` | `7` |
+| `Echo No Default` | `null` |
+| `Threshold Doubled` | `60` |
+| `Big Count Plus One` | `7000000001` |
+| `Ratio Of Threshold` | `7.50` |
+| `Dose Doubled` | `25.0 'mg'` |
+| `Label In Allowed` | `false` |
+| `Allowed Counts Sum` | `6` |
+| `Threshold In Counts` | `false` |
+| `Age At Start Date` | `41` |
+| `Age In Band` | `true` |
+| `Start Date In Window` | `true` |
+| `Start Instant In Window` | `true` |
+| `Window Days` | `364` |
+| `Settings Mode Retries` | `strict:3` |
+| `Primary Code In Concept` | `true` |
+| `No Default Or Fallback` | `-1` |
+| `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e02)` |
+
+### Case 3: CaseOverridePinnedBlock
+
+- Folder and patient id: `5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e03`
+- Exercises: Test-case entries in the version-pinned 1.0.0 block, one per CQL
+  type the LS can evaluate (DateTime, Time, Code, Concept, `Interval<Date>`,
+  `Interval<DateTime>`, `List<Integer>`, Tuple).
+- Description extension: `cqm-testCaseDescription` on the MeasureReport
+
+| Define | Expected value |
+| --- | --- |
+| `Echo Enabled` | `false` |
+| `Echo Threshold` | `20` |
+| `Echo Big Count` | `7000000000` |
+| `Echo Ratio` | `0.25` |
+| `Echo Label` | `case-C-pinned-block` |
+| `Echo Start Date` | `2026-06-15` |
+| `Echo Start Instant` | `2026-06-15T10:00:00.000+00:00` |
+| `Echo Opening Time` | `T07:30:00.000` |
+| `Echo Dose` | `5 'mg'` |
+| `Echo Primary Code` | `Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }` |
+| `Echo Primary Concept` | `Concept { codes: [Code { code: 8462-4, system: http://loinc.org, version: null, display: null }] }` |
+| `Echo Age Band` | `[21, 65]` |
+| `Echo Date Window` | `[2026-06-01, 2026-06-30)` |
+| `Echo Instant Window` | `[2026-06-01T00:00:00.000+00:00, 2026-06-30T23:59:59.999+00:00)` |
+| `Echo Allowed Labels` | `[gamma, delta, pinned-1.0.0]` |
+| `Echo Allowed Counts` | `[10, 20]` |
+| `Echo Settings` | `Tuple { Mode: lenient, Retries: 9 }` |
+| `Echo Global Only Note` | `from-global` |
+| `Echo Never Overridden` | `7` |
+| `Echo No Default` | `null` |
+| `Threshold Doubled` | `40` |
+| `Big Count Plus One` | `7000000001` |
+| `Ratio Of Threshold` | `5.00` |
+| `Dose Doubled` | `10 'mg'` |
+| `Label In Allowed` | `false` |
+| `Allowed Counts Sum` | `30` |
+| `Threshold In Counts` | `true` |
+| `Age At Start Date` | `25` |
+| `Age In Band` | `true` |
+| `Start Date In Window` | `true` |
+| `Start Instant In Window` | `true` |
+| `Window Days` | `29` |
+| `Settings Mode Retries` | `lenient:9` |
+| `Primary Code In Concept` | `true` |
+| `No Default Or Fallback` | `-1` |
+| `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e03)` |
+
+### Case 4: CaseOverrideBothBlocks
+
+- Folder and patient id: `5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04`
+- Exercises: Test-case entries for Threshold in both blocks: the later block
+  in the file (version-pinned) wins. The version-less block's test-case
+  Label still beats the pinned library-tier Label.
+- Description extension: `cqm-testCaseDescription` on the MeasureReport
+
+| Define | Expected value |
+| --- | --- |
+| `Echo Enabled` | `false` |
+| `Echo Threshold` | `41` |
+| `Echo Big Count` | `7000000000` |
+| `Echo Ratio` | `0.25` |
+| `Echo Label` | `case-D-library-block` |
+| `Echo Start Date` | `2026-06-15` |
+| `Echo Start Instant` | `2026-03-01T08:30:00.000+00:00` |
+| `Echo Opening Time` | `T09:00:00.000` |
+| `Echo Dose` | `5 'mg'` |
+| `Echo Primary Code` | `Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }` |
+| `Echo Primary Concept` | `Concept { codes: [Code { code: 8480-6, system: http://loinc.org, version: null, display: Systolic blood pressure }, Code { code: 8462-4, system: http://loinc.org, version: null, display: Diastolic blood pressure }] }` |
+| `Echo Age Band` | `[21, 65]` |
+| `Echo Date Window` | `[2026-01-01, 2026-12-31)` |
+| `Echo Instant Window` | `[2026-01-01T00:00:00.000+00:00, 2026-12-31T23:59:59.999+00:00)` |
+| `Echo Allowed Labels` | `[gamma, delta, pinned-1.0.0]` |
+| `Echo Allowed Counts` | `[1, 2, 3]` |
+| `Echo Settings` | `Tuple { Mode: strict, Retries: 3 }` |
+| `Echo Global Only Note` | `from-global` |
+| `Echo Never Overridden` | `7` |
+| `Echo No Default` | `null` |
+| `Threshold Doubled` | `82` |
+| `Big Count Plus One` | `7000000001` |
+| `Ratio Of Threshold` | `10.25` |
+| `Dose Doubled` | `10 'mg'` |
+| `Label In Allowed` | `false` |
+| `Allowed Counts Sum` | `6` |
+| `Threshold In Counts` | `false` |
+| `Age At Start Date` | `56` |
+| `Age In Band` | `true` |
+| `Start Date In Window` | `true` |
+| `Start Instant In Window` | `true` |
+| `Window Days` | `364` |
+| `Settings Mode Retries` | `strict:3` |
+| `Primary Code In Concept` | `true` |
+| `No Default Or Fallback` | `-1` |
+| `Patient` | `Patient(id=5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e04)` |
+
+## ValidationSample
+
+Library `ValidationSample` version `1.0.0`. Twelve test cases under
+`input/tests/library/ValidationSample/`, one per test case validation check
+(plus one clean baseline and one clean Bundle). The primary expected result is
+the set of validation findings the language server reports; the define values
+and execution outcome are secondary.
+
+How to read this section:
+
+- Each case folder has a minimal MeasureReport (`MeasureReport-<uuid>.json`)
+  that carries the case description (`cqm-testCaseDescription`) and the
+  patient id, because vscode-cql only reads a case title from a MeasureReport.
+  The Patients and Bundle entries carry no description extension. The
+  MeasureReport counts as one resource in every "Expected counts" line, and
+  has no `group` (library cases have no populations). Its `measure` is
+  `http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample`; the
+  validator does not resolve it, so that raises nothing. Its `subject` is the
+  folder id, like the other resources.
+- The MeasureReport is always a loose file, also in the Bundle cases (9 and
+  12): the extension only reads loose files named `MeasureReport*`.
+- Validation findings come from the `org.opencds.cqf.cql.ls.validateTestCase`
+  command (cql-language-server 5.1.0), run on each case folder with profile
+  validation `off` and the config's `sharedDirs` resolved against `input/tests`
+  (what the extension sends). Only the structural checks run.
+- The raw response carries `severity` as the numbers `0` (error) and `1`
+  (warning), not the strings the extension's TypeScript type declares. The
+  tables show them as ERROR and WARNING.
+- Line is the 1-based line in the file. Message contains is a stable fragment
+  of the message, which also holds ids.
+- Execution values come from `cql_test_run_suite` with the config in
+  `input/tests/config.jsonc`. Every case is run; none is in
+  `testCasesToExclude` (see "Execution notes").
+- `Finished Encounters` and `Observation Ids` are lists of one element or
+  empty, so order does not matter.
+
+Execution notes (observed with LS 5.1.0 and cql-mcp 0.1.0-rc.2):
+
+- The malformed-JSON case (7) is the only case that fails: the run reports
+  `Found empty or invalid content at path <Observation file>` as the case
+  error and returns no defines. The other eleven cases still run, so a broken
+  case does not stop the suite and needs no exclusion.
+- The no-Patient case (5) runs. `Patient` is `null` (there is no Patient
+  resource) but retrieves still return the folder's Encounter and Observation
+  because they reference the folder id.
+- Bundle files (cases 9 and 12) are not loaded as data. Those cases run with
+  `Patient` `null` and zero Encounters and Observations, although validation
+  reads the Bundle entries (case 9 validates clean). Validation and execution
+  disagree about Bundles.
+- Case 4 (wrong subject): the Observation is not returned by the retrieve
+  (`Observation Count` 0) because its subject is another Patient.
+- Case 8 (`sharedDirs`): the Encounter lives in `input/tests/shared-resources`,
+  so execution does not see it (`Encounter Count` 0). Only validation uses
+  `sharedDirs`.
+- The MeasureReport does not change any define or the execution outcome: it
+  is loaded as data but no define reads it. In case 7 it is valid JSON, so
+  only the truncated Observation fails. In the Bundle cases (9, 12) the loose
+  MeasureReport is read and validated while the Bundle is still not loaded.
+- Case 3 (duplicate ids): the second file is read as well, but the Observation
+  is counted once.
+
+### Case 1: Good
+
+- Folder and patient id: `37d8f0a8-5938-4718-90df-f32cbed02937`
+- Check: No findings. Baseline.
+- Expected counts: 4 resources, 0 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| none | none | - | - | - | - |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=15838223-4f34-4ca5-8273-292dbae9d74b)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[73acd216-8ece-4290-b0a4-8e3d1952249a]` |
+| `Patient` | `Patient(id=37d8f0a8-5938-4718-90df-f32cbed02937)` |
+
+### Case 2: Dangling reference
+
+- Folder and patient id: `7e571a4f-4b42-4740-af21-6bf1236e75f2`
+- Check: Observation.encounter points at an Encounter id that is not in the folder.
+- Expected counts: 4 resources, 1 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_DANGLING_REFERENCE` | `Observation-4d77f7e1-258e-4f1b-a3fc-68475b70bec3.json` | `encounter.reference` | 18 | Dangling reference |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=16e363fa-1960-4294-87aa-b06840e9b311)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[4d77f7e1-258e-4f1b-a3fc-68475b70bec3]` |
+| `Patient` | `Patient(id=7e571a4f-4b42-4740-af21-6bf1236e75f2)` |
+
+### Case 3: Duplicate resource ids
+
+- Folder and patient id: `91074f1f-454b-4446-aa29-c62ab40f2cc9`
+- Check: Two Observation files with the same id.
+- Expected counts: 5 resources, 2 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_DUPLICATE_ID` | `Observation-2679e6ef-b9bc-48ac-becb-a3fb88412b9c-copy.json` | `id` | 3 | Duplicate resource identifier |
+| ERROR | `ERR_DUPLICATE_ID` | `Observation-2679e6ef-b9bc-48ac-becb-a3fb88412b9c.json` | `id` | 3 | Duplicate resource identifier |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=61b405d2-4757-481d-8506-a9d35390f044)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[2679e6ef-b9bc-48ac-becb-a3fb88412b9c]` |
+| `Patient` | `Patient(id=91074f1f-454b-4446-aa29-c62ab40f2cc9)` |
+
+### Case 4: Wrong subject
+
+- Folder and patient id: `d3c58b79-bb46-4bf2-bb7d-67dd7cc6120a`
+- Check: Observation.subject references another Patient. That Patient is not
+  in the folder either, so a dangling reference is also reported.
+- Expected counts: 4 resources, 2 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_PATIENT_MISMATCH` | `Observation-17b63c63-0ec1-4647-b4af-f36818195d69.json` | `subject.reference` | 15 | references Patient |
+| ERROR | `ERR_DANGLING_REFERENCE` | `Observation-17b63c63-0ec1-4647-b4af-f36818195d69.json` | `subject.reference` | 15 | Dangling reference |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=b55a432f-7628-4a1f-b163-cc88a1c5b53b)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `0` |
+| `Observation Ids` | `[]` |
+| `Patient` | `Patient(id=d3c58b79-bb46-4bf2-bb7d-67dd7cc6120a)` |
+
+### Case 5: No Patient resource
+
+- Folder and patient id: `ac2a6500-da7f-4830-bbb2-e03019ad9f5c`
+- Check: Folder with an Encounter and an Observation but no Patient. Both
+  reference the folder id as the Patient, which is not present, so two
+  dangling references are also reported. There is no Patient, so the
+  description lives only on the MeasureReport, whose `subject` also dangles
+  (a third dangling reference, expected: the Patient is absent by design).
+- Expected counts: 3 resources, 4 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_NO_PATIENT` | `ac2a6500-da7f-4830-bbb2-e03019ad9f5c` | - | 1 | contains no Patient resource |
+| ERROR | `ERR_DANGLING_REFERENCE` | `Encounter-425d728b-de3f-4b1e-bbe2-22996d1858be.json` | `subject.reference` | 11 | Dangling reference |
+| ERROR | `ERR_DANGLING_REFERENCE` | `Observation-9ee3815c-30d3-4c20-8968-7c40157be3b1.json` | `subject.reference` | 15 | Dangling reference |
+| ERROR | `ERR_DANGLING_REFERENCE` | `MeasureReport-ac8b21dd-5f96-41d2-b046-ae56301db135.json` | `subject.reference` | 47 | Dangling reference |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=425d728b-de3f-4b1e-bbe2-22996d1858be)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[9ee3815c-30d3-4c20-8968-7c40157be3b1]` |
+| `Patient` | `null` |
+
+### Case 6: Missing required status
+
+- Folder and patient id: `0e8a0efd-edce-4797-b74d-c979daa7df4b`
+- Check: Observation without `status`.
+- Expected counts: 4 resources, 1 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_MISSING_REQUIRED_FIELD` | `Observation-609a3b4a-fb8b-4635-8cfd-4fc4e1eb0ee1.json` | `status` | 2 | is missing mandatory field 'status' |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=a4e91be0-967c-41b3-abbe-3063e2d325cf)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[609a3b4a-fb8b-4635-8cfd-4fc4e1eb0ee1]` |
+| `Patient` | `Patient(id=0e8a0efd-edce-4797-b74d-c979daa7df4b)` |
+
+### Case 7: Malformed JSON
+
+- Folder and patient id: `22a2b16b-ec6e-4add-ac66-461a32a6229e`
+- Check: Observation file truncated mid-object.
+- Expected counts: 3 resources, 1 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_INVALID_JSON` | `Observation-bcc4b997-6e78-4b9d-a813-34a408912cf3.json` | - | 20 | Invalid JSON in |
+
+Execution:
+
+| Outcome | Expected |
+| --- | --- |
+| `Case status` | `failed` |
+| `Error contains` | `Found empty or invalid content at path` |
+
+### Case 8: Shared directory (sharedDirs)
+
+- Folder and patient id: `40e525e1-fa2e-41cc-8431-b7f57b6fb9ae`
+- Check: Observation.encounter resolves only through
+  `validation.options.sharedDirs` (`shared-resources`).
+- Expected counts: 3 resources, 0 errors, 0 warnings
+- Without `sharedDirs` the same case reports one `ERR_DANGLING_REFERENCE`
+  (`Encounter/<shared id>`).
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| none | none | - | - | - | - |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `0` |
+| `Finished Encounters` | `[]` |
+| `Has Finished Encounter` | `false` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[b2998e8a-8773-48a2-8af5-eef79258e71c]` |
+| `Patient` | `Patient(id=40e525e1-fa2e-41cc-8431-b7f57b6fb9ae)` |
+
+### Case 9: Bundle style
+
+- Folder and patient id: `3e5a1425-176e-48be-88a1-1c270f624a4f`
+- Check: Patient, Encounter and Observation as entries of one collection Bundle.
+- Expected counts: 4 resources, 0 errors, 0 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| none | none | - | - | - | - |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `0` |
+| `Finished Encounters` | `[]` |
+| `Has Finished Encounter` | `false` |
+| `Observation Count` | `0` |
+| `Observation Ids` | `[]` |
+| `Patient` | `null` |
+
+### Case 10: Multiple patients
+
+- Folder and patient id: `566b4784-dfd8-419a-8248-c08c87e4f35c`
+- Check: Two Patient resources in one folder.
+- Expected counts: 5 resources, at least 1 errors, 0 warnings
+- Optional finding codes: `ERR_PATIENT_MISMATCH`. It appears when the second
+  Patient is the one the validator picks; the pick, and so the file named in
+  `ERR_MULTIPLE_PATIENTS`, depends on directory listing order.
+- Optional finding codes: `ERR_MEASURE_REPORT_SUBJECT`. The MeasureReport
+  `subject` (and contained Parameters `subject`) name the folder id. When the
+  validator picks the second Patient it reports both as not matching that
+  Patient (two findings, `MeasureReport-f7c4f430-ca14-410c-a5fb-5d299721d922.json`
+  lines 16 and 47). Same ordering dependence as above.
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| ERROR | `ERR_MULTIPLE_PATIENTS` | any Patient file | - | any | contains multiple Patient resources |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=d67a4a38-d9b1-4ddf-ae6a-e8de1c5def5f)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[cc7ece9b-1df1-44ea-81e2-0df246ea0bf7]` |
+| `Patient` | `Patient(id=566b4784-dfd8-419a-8248-c08c87e4f35c)` |
+
+### Case 11: Encounter missing class (warning)
+
+- Folder and patient id: `45704560-7f9b-403d-a37f-75ef73eb7eb2`
+- Check: Encounter without `class`.
+- Expected counts: 4 resources, 0 errors, 1 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| WARNING | `WARN_MISSING_REQUIRED_FIELD` | `Encounter-490a0905-2c9e-478a-b27b-fe71d7d8e716.json` | `class` | 2 | is missing 'class' |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `1` |
+| `Finished Encounters` | `[Encounter(id=490a0905-2c9e-478a-b27b-fe71d7d8e716)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[9810f878-263a-41f0-a9d9-f6bd80b278f9]` |
+| `Patient` | `Patient(id=45704560-7f9b-403d-a37f-75ef73eb7eb2)` |
+
+### Case 12: Bundle fullUrl mismatch (warning)
+
+- Folder and patient id: `ce2dff51-cd2e-4208-b18c-74159c1ec065`
+- Check: Encounter entry fullUrl is a different urn:uuid than its id.
+- Expected counts: 3 resources, 0 errors, 1 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| WARNING | `WARN_FULLURL_MISMATCH` | `Bundle-ce2dff51-cd2e-4208-b18c-74159c1ec065.json` | `entry[1].resource.fullUrl` | 30 | does not match resource |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `0` |
+| `Finished Encounters` | `[]` |
+| `Has Finished Encounter` | `false` |
+| `Observation Count` | `0` |
+| `Observation Ids` | `[]` |
+| `Patient` | `null` |

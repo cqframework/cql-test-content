@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "caa76866-806e-4ebb-997e-c3f53e57576f",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "087e79df-555d-4404-99ee-aaeb76558c7b-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e02"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#087e79df-555d-4404-99ee-aaeb76558c7b-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Case 2 (CaseOverrideLibraryBlock). Test-case overrides in the version-less library block beat the library and version-pinned tiers. Born 1985-02-20."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ParametersSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/5b6c1a10-3d2e-4f71-9a01-0a1b2c3d4e02"
+  }
+}

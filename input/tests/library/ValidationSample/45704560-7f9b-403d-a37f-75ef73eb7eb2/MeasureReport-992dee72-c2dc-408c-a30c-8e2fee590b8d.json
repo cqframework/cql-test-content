@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "992dee72-c2dc-408c-a30c-8e2fee590b8d",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "a4b5f3fb-f972-4c6f-801a-c51ab3341881-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "45704560-7f9b-403d-a37f-75ef73eb7eb2"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#a4b5f3fb-f972-4c6f-801a-c51ab3341881-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Warning case. Encounter has no class. Expect WARN_MISSING_REQUIRED_FIELD (Encounter.class) and nothing else."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/45704560-7f9b-403d-a37f-75ef73eb7eb2"
+  }
+}

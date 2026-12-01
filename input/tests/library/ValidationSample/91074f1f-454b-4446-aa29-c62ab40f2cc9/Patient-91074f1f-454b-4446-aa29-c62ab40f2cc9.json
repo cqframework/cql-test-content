@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "91074f1f-454b-4446-aa29-c62ab40f2cc9",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-VS-3"
+    }
+  ],
+  "name": [
+    {
+      "family": "ValidDuplicateId",
+      "given": [
+        "Val"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1980-01-01"
+}

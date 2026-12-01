@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "22a2b16b-ec6e-4add-ac66-461a32a6229e",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-VS-7"
+    }
+  ],
+  "name": [
+    {
+      "family": "ValidMalformedJson",
+      "given": [
+        "Val"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1980-01-01"
+}

@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "a1c4f02a-d839-40e9-8c4a-51ffb848da54",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-2-3"
+    }
+  ],
+  "name": [
+    {
+      "family": "DebugIppFail",
+      "given": [
+        "Sam"
+      ]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "2010-07-09"
+}
