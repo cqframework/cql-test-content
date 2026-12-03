@@ -20,4 +20,4 @@ what was decided, why, and what was rejected.
 
 | ADR | Title | Status |
 | --- | --- | --- |
-| [0001](0001-shared-test-content-as-pinned-submodule.md) | Shared test content consumed as a pinned git submodule | Proposed |
+| [0001](0001-shared-test-content-as-pinned-submodule.md) | Shared test content consumed as a pinned git submodule | Accepted |
