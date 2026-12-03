@@ -1,6 +1,6 @@
 ---
 title: "ADR-0001: Shared Test Content Consumed as a Pinned Git Submodule"
-status: "Proposed"
+status: "Accepted"
 date: "2026-12-03"
 tags: ["test-content", "submodule", "fixtures", "vscode-cql", "cql-mcp"]
 ---
