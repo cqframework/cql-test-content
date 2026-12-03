@@ -143,6 +143,13 @@ In CI, check out submodules with `actions/checkout`:
 
 Open a PR. Keep `EXPECTED.md` in sync with any content change.
 
+## Design decisions
+
+Design decisions are recorded as ADRs in [docs/adr](docs/adr/README.md).
+[ADR-0001](docs/adr/0001-shared-test-content-as-pinned-submodule.md) covers
+how consumers use this repo: as a pinned git submodule, with unit tests that
+never depend on it.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
