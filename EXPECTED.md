@@ -795,7 +795,7 @@ Parameter source matrix (case by parameter):
 
 ## ValidationSample
 
-Library `ValidationSample` version `1.0.0`. Twelve test cases under
+Library `ValidationSample` version `1.0.0`. Thirteen test cases under
 `input/tests/library/ValidationSample/`, one per test case validation check
 (plus one clean baseline and one clean Bundle). The primary expected result is
 the set of validation findings the language server reports; the define values
@@ -833,7 +833,7 @@ Execution notes (observed with LS 5.1.0 and cql-mcp 0.1.0-rc.2):
 
 - The malformed-JSON case (7) is the only case that fails: the run reports
   `Found empty or invalid content at path <Observation file>` as the case
-  error and returns no defines. The other eleven cases still run, so a broken
+  error and returns no defines. The other twelve cases still run, so a broken
   case does not stop the suite and needs no exclusion.
 - The no-Patient case (5) runs. `Patient` is `null` (there is no Patient
   resource) but retrieves still return the folder's Encounter and Observation
@@ -1146,6 +1146,32 @@ Execution:
 | `Observation Count` | `0` |
 | `Observation Ids` | `[]` |
 | `Patient` | `null` |
+
+### Case 13: Mixed errors and warnings
+
+- Folder and patient id: `8e0f0951-e2bb-4450-8497-f2626a1a470d`
+- Check: One Encounter without `status` and `class`, another without `class`.
+  The error takes precedence over the warnings.
+- Expected counts: 5 resources, 1 errors, 2 warnings
+
+Validation findings:
+
+| Severity | Code | File | JSON path | Line | Message contains |
+| --- | --- | --- | --- | --- | --- |
+| WARNING | `WARN_MISSING_REQUIRED_FIELD` | `Encounter-29dc77e8-a86b-4899-9975-6bc78b3869d7.json` | `class` | 2 | is missing 'class' |
+| ERROR | `ERR_MISSING_REQUIRED_FIELD` | `Encounter-cc1c4f50-9abd-4565-9b00-3e3ecdc65141.json` | `status` | 2 | is missing mandatory field 'status' |
+| WARNING | `WARN_MISSING_REQUIRED_FIELD` | `Encounter-cc1c4f50-9abd-4565-9b00-3e3ecdc65141.json` | `class` | 2 | is missing 'class' |
+
+Execution:
+
+| Define | Expected value |
+| --- | --- |
+| `Encounter Count` | `2` |
+| `Finished Encounters` | `[Encounter(id=29dc77e8-a86b-4899-9975-6bc78b3869d7)]` |
+| `Has Finished Encounter` | `true` |
+| `Observation Count` | `1` |
+| `Observation Ids` | `[cc542df1-b982-4ddf-b475-a69445acac43]` |
+| `Patient` | `Patient(id=8e0f0951-e2bb-4450-8497-f2626a1a470d)` |
 
 ## RuntimeErrorSample
 
