@@ -1,0 +1,49 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "f11aa54b-e213-4508-ab61-42a74d15781f",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testcase"
+    ]
+  },
+  "contained": [
+    {
+      "resourceType": "Parameters",
+      "id": "a4b5f3fb-f972-4c6f-801a-c51ab3341881-parameters",
+      "parameter": [
+        {
+          "name": "subject",
+          "valueString": "8e0f0951-e2bb-4450-8497-f2626a1a470d"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+      "valueReference": {
+        "reference": "#a4b5f3fb-f972-4c6f-801a-c51ab3341881-parameters"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-testCaseDescription",
+      "valueMarkdown": "Mixed case. One Encounter has no status and no class; another has no class. Expect 1 error and 2 warnings; error takes precedence."
+    }
+  ],
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-isTestCase",
+      "valueBoolean": true
+    }
+  ],
+  "status": "complete",
+  "type": "individual",
+  "measure": "http://fhir.org/guides/cqf/cql-test-content/Measure/ValidationSample",
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "subject": {
+    "reference": "Patient/8e0f0951-e2bb-4450-8497-f2626a1a470d"
+  }
+}

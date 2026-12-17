@@ -1,0 +1,12 @@
+{
+  "resourceType": "Encounter",
+  "id": "29dc77e8-a86b-4899-9975-6bc78b3869d7",
+  "status": "finished",
+  "subject": {
+    "reference": "Patient/8e0f0951-e2bb-4450-8497-f2626a1a470d"
+  },
+  "period": {
+    "start": "2026-04-14T09:00:00.000Z",
+    "end": "2026-04-14T10:00:00.000Z"
+  }
+}

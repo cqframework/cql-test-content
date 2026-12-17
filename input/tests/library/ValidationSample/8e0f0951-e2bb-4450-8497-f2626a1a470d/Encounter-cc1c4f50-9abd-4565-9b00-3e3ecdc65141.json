@@ -1,0 +1,11 @@
+{
+  "resourceType": "Encounter",
+  "id": "cc1c4f50-9abd-4565-9b00-3e3ecdc65141",
+  "subject": {
+    "reference": "Patient/8e0f0951-e2bb-4450-8497-f2626a1a470d"
+  },
+  "period": {
+    "start": "2026-03-10T09:00:00.000Z",
+    "end": "2026-03-10T10:00:00.000Z"
+  }
+}

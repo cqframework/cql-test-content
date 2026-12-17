@@ -7,7 +7,7 @@ every extension and MCP feature.
 
 ## Libraries
 
-Ten libraries in `input/cql`, one per concern, with 35 test cases. Every
+Ten libraries in `input/cql`, one per concern, with 36 test cases. Every
 expected result is in [EXPECTED.md](EXPECTED.md), in a section named after
 the library.
 
@@ -17,7 +17,7 @@ the library.
 | `SampleCommon` | Shared functions, overloads and a fluent function; no tests of its own | none | 0 |
 | `CMS2FHIRSampleDebug` | Debugger: multi-line defines, nested function calls, a step into SampleCommon, a deep `with ... such that` query; `EXPECTED.md` has a debug walkthrough | `input/tests/measure/` | 3 |
 | `ParametersSample` | Every practical parameter type, with global, library, version-pinned and test-case tiers in `config.jsonc`, and a default nothing overrides | `input/tests/library/` | 4 |
-| `ValidationSample` | One case per test-case validation check, including `sharedDirs` and bundles | `input/tests/library/` | 12 |
+| `ValidationSample` | One case per test-case validation check, including `sharedDirs` and bundles | `input/tests/library/` | 13 |
 | `RuntimeErrorSample` | Defines that throw or return null at runtime, and how one error affects a case | `input/tests/library/` | 6 |
 | `CompileErrorSample` | Deliberate compile errors and warnings (diagnostics) and a failed suite run | `input/tests/library/` | 1 |
 | `FormattingSample` | Format Document: the exact formatter output is the expected result | `input/tests/library/` | 1 |

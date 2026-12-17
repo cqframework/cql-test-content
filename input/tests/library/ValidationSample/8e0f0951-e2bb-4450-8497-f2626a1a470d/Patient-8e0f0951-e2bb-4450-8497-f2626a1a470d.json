@@ -1,0 +1,20 @@
+{
+  "resourceType": "Patient",
+  "id": "8e0f0951-e2bb-4450-8497-f2626a1a470d",
+  "identifier": [
+    {
+      "system": "http://fhir.org/guides/cqf/cql-test-content/identifier/mrn",
+      "value": "CTC-VS-14"
+    }
+  ],
+  "name": [
+    {
+      "family": "ValidMixedSeverity",
+      "given": [
+        "Val"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1980-01-01"
+}
