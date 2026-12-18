@@ -1,0 +1,397 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "PriorAuth-Sample",
+  "contained": [
+    {
+      "resourceType": "Library",
+      "id": "effective-data-requirements",
+      "name": "EffectiveDataRequirements",
+      "status": "active",
+      "type": {
+        "coding": [ { "system": "http://terminology.hl7.org/CodeSystem/library-type", "code": "module-definition" } ]
+      },
+      "relatedArtifact": [
+        {
+          "type": "depends-on",
+          "display": "Library PriorAuthSample",
+          "resource": "http://fhir.org/guides/cqf/cql-test-content/Library/PriorAuthSample|1.0.0"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "Has Qualifying Diagnosis" },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Qualifying Diagnosis\":\n  exists [Condition: code in \"Qualifying Diagnoses\"]"
+        },
+        { "url": "displaySequence", "valueInteger": 0 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "No Qualifying Diagnosis" },
+        {
+          "url": "statement",
+          "valueString": "define \"No Qualifying Diagnosis\":\n  not \"Has Qualifying Diagnosis\""
+        },
+        { "url": "displaySequence", "valueInteger": 1 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "Has First Line Therapy" },
+        {
+          "url": "statement",
+          "valueString": "define \"Has First Line Therapy\":\n  exists [MedicationRequest: medication in \"First Line Therapies\"]"
+        },
+        { "url": "displaySequence", "valueInteger": 2 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "No First Line Therapy" },
+        { "url": "statement", "valueString": "define \"No First Line Therapy\":\n  not \"Has First Line Therapy\"" },
+        { "url": "displaySequence", "valueInteger": 3 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "Has Supporting Documentation" },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Supporting Documentation\":\n  exists [DocumentReference: type in \"Supporting Document Types\"]"
+        },
+        { "url": "displaySequence", "valueInteger": 4 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "No Supporting Documentation" },
+        {
+          "url": "statement",
+          "valueString": "define \"No Supporting Documentation\":\n  not \"Has Supporting Documentation\""
+        },
+        { "url": "displaySequence", "valueInteger": 5 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "Has Exclusion Condition A" },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Exclusion Condition A\":\n  exists [Condition: code in \"Exclusion Condition A Diagnoses\"]"
+        },
+        { "url": "displaySequence", "valueInteger": 6 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "No Exclusion Condition A" },
+        {
+          "url": "statement",
+          "valueString": "define \"No Exclusion Condition A\":\n  not \"Has Exclusion Condition A\""
+        },
+        { "url": "displaySequence", "valueInteger": 7 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "Has Exclusion Condition B" },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Exclusion Condition B\":\n  exists [Condition: code in \"Exclusion Condition B Diagnoses\"]"
+        },
+        { "url": "displaySequence", "valueInteger": 8 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "No Exclusion Condition B" },
+        {
+          "url": "statement",
+          "valueString": "define \"No Exclusion Condition B\":\n  not \"Has Exclusion Condition B\""
+        },
+        { "url": "displaySequence", "valueInteger": 9 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "Has Exclusion Condition C" },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Exclusion Condition C\":\n  exists [Condition: code in \"Exclusion Condition C Diagnoses\"]"
+        },
+        { "url": "displaySequence", "valueInteger": 10 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "No Exclusion Condition C" },
+        {
+          "url": "statement",
+          "valueString": "define \"No Exclusion Condition C\":\n  not \"Has Exclusion Condition C\"\n    and not \"Unknown Exclusion Status\""
+        },
+        { "url": "displaySequence", "valueInteger": 11 }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        { "url": "libraryName", "valueString": "PriorAuthSample" },
+        { "url": "name", "valueString": "Unknown Exclusion Status" },
+        {
+          "url": "statement",
+          "valueString": "define \"Unknown Exclusion Status\":\n  not \"Has Exclusion Condition C\"\n    and not exists [Observation: code in \"Exclusion Condition C Assessments\"]"
+        },
+        { "url": "displaySequence", "valueInteger": 12 }
+      ]
+    }
+  ],
+  "url": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Sample",
+  "version": "1.0.0",
+  "name": "PriorAuthSample",
+  "title": "Sample Procedure Prior Authorization",
+  "status": "draft",
+  "type": { "coding": [ { "system": "http://terminology.hl7.org/CodeSystem/plan-definition-type", "code": "eca-rule" } ] },
+  "library": [ "http://fhir.org/guides/cqf/cql-test-content/Library/PriorAuthSample" ],
+  "action": [
+    {
+      "id": "prior-auth",
+      "title": "Sample procedure prior authorization",
+      "action": [
+        {
+          "id": "check-dx",
+          "title": "Qualifying diagnosis",
+          "action": [
+            {
+              "id": "no-dx",
+              "title": "No Qualifying Diagnosis",
+              "condition": [
+                {
+                  "kind": "applicability",
+                  "expression": { "language": "text/cql-identifier", "expression": "No Qualifying Diagnosis" }
+                }
+              ],
+              "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Criteria-Not-Met|1.0.0"
+            },
+            {
+              "id": "has-dx",
+              "title": "Has Qualifying Diagnosis",
+              "condition": [
+                {
+                  "kind": "applicability",
+                  "expression": { "language": "text/cql-identifier", "expression": "Has Qualifying Diagnosis" }
+                }
+              ],
+              "action": [
+                {
+                  "id": "check-therapy",
+                  "title": "First-line therapy tried",
+                  "action": [
+                    {
+                      "id": "no-therapy",
+                      "title": "No First Line Therapy",
+                      "condition": [
+                        {
+                          "kind": "applicability",
+                          "expression": { "language": "text/cql-identifier", "expression": "No First Line Therapy" }
+                        }
+                      ],
+                      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Criteria-Not-Met|1.0.0"
+                    },
+                    {
+                      "id": "has-therapy",
+                      "title": "Has First Line Therapy",
+                      "condition": [
+                        {
+                          "kind": "applicability",
+                          "expression": { "language": "text/cql-identifier", "expression": "Has First Line Therapy" }
+                        }
+                      ],
+                      "action": [
+                        {
+                          "id": "check-docs",
+                          "title": "Supporting documentation",
+                          "action": [
+                            {
+                              "id": "no-docs",
+                              "title": "No Supporting Documentation",
+                              "condition": [
+                                {
+                                  "kind": "applicability",
+                                  "expression": { "language": "text/cql-identifier", "expression": "No Supporting Documentation" }
+                                }
+                              ],
+                              "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Criteria-Not-Met|1.0.0"
+                            },
+                            {
+                              "id": "has-docs",
+                              "title": "Has Supporting Documentation",
+                              "condition": [
+                                {
+                                  "kind": "applicability",
+                                  "expression": { "language": "text/cql-identifier", "expression": "Has Supporting Documentation" }
+                                }
+                              ],
+                              "action": [
+                                {
+                                  "id": "check-excl-a",
+                                  "title": "Exclusion condition A",
+                                  "action": [
+                                    {
+                                      "id": "has-excl-a",
+                                      "title": "Has Exclusion Condition A",
+                                      "condition": [
+                                        {
+                                          "kind": "applicability",
+                                          "expression": {
+                                            "language": "text/cql-identifier",
+                                            "expression": "Has Exclusion Condition A"
+                                          }
+                                        }
+                                      ],
+                                      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Criteria-Not-Met|1.0.0"
+                                    },
+                                    {
+                                      "id": "no-excl-a",
+                                      "title": "No Exclusion Condition A",
+                                      "condition": [
+                                        {
+                                          "kind": "applicability",
+                                          "expression": {
+                                            "language": "text/cql-identifier",
+                                            "expression": "No Exclusion Condition A"
+                                          }
+                                        }
+                                      ],
+                                      "action": [
+                                        {
+                                          "id": "check-excl-b",
+                                          "title": "Exclusion condition B",
+                                          "action": [
+                                            {
+                                              "id": "has-excl-b",
+                                              "title": "Has Exclusion Condition B",
+                                              "condition": [
+                                                {
+                                                  "kind": "applicability",
+                                                  "expression": {
+                                                    "language": "text/cql-identifier",
+                                                    "expression": "Has Exclusion Condition B"
+                                                  }
+                                                }
+                                              ],
+                                              "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Criteria-Not-Met|1.0.0"
+                                            },
+                                            {
+                                              "id": "no-excl-b",
+                                              "title": "No Exclusion Condition B",
+                                              "condition": [
+                                                {
+                                                  "kind": "applicability",
+                                                  "expression": {
+                                                    "language": "text/cql-identifier",
+                                                    "expression": "No Exclusion Condition B"
+                                                  }
+                                                }
+                                              ],
+                                              "action": [
+                                                {
+                                                  "id": "check-excl-c",
+                                                  "title": "Exclusion condition C",
+                                                  "action": [
+                                                    {
+                                                      "id": "has-excl-c",
+                                                      "title": "Has Exclusion Condition C",
+                                                      "condition": [
+                                                        {
+                                                          "kind": "applicability",
+                                                          "expression": {
+                                                            "language": "text/cql-identifier",
+                                                            "expression": "Has Exclusion Condition C"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Criteria-Not-Met|1.0.0"
+                                                    },
+                                                    {
+                                                      "id": "unknown-excl-c",
+                                                      "title": "Unknown exclusion status",
+                                                      "condition": [
+                                                        {
+                                                          "kind": "applicability",
+                                                          "expression": {
+                                                            "language": "text/cql-identifier",
+                                                            "expression": "Unknown Exclusion Status"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Criteria-Not-Met|1.0.0"
+                                                    },
+                                                    {
+                                                      "id": "no-excl-c",
+                                                      "title": "No Exclusion Condition C",
+                                                      "condition": [
+                                                        {
+                                                          "kind": "applicability",
+                                                          "expression": {
+                                                            "language": "text/cql-identifier",
+                                                            "expression": "No Exclusion Condition C"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PriorAuth-Criteria-Met|1.0.0"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1658,7 +1658,7 @@ finds 0 cases and does not error.
 
 ## PlanDefinition routing samples
 
-Five resources in `input/resources`, opened in the vscode-cql CQL FHIR
+Eight resources in `input/resources`, opened in the vscode-cql CQL FHIR
 Resource Editor (open
 `input/resources/plandefinition/PlanDefinition-UAT-Routing-Parent.json` with
 **Open With... > CQL FHIR Resource Editor**). They have no test cases and no
@@ -1709,3 +1709,52 @@ Canonicals use the base `http://fhir.org/guides/cqf/cql-test-content/`. Only
     on the next render;
   - deleting or moving a folder under `input/resources/` also updates it;
   - closing and reopening the viewer always rebuilds once.
+
+### Prior authorization sample
+
+`PlanDefinition/PriorAuth-Sample` is a plain decision graph (not a generated
+questionnaire) about an invented "sample procedure". Open
+`input/resources/plandefinition/PlanDefinition-PriorAuth-Sample.json` the same
+way. Its `library` is `.../Library/PriorAuthSample`, which does not exist as a
+file, but every condition expression has its define text embedded in a
+`cqf-logicDefinition` extension, so the CQL drawer shows it. The two outcome
+targets are `PlanDefinition/PriorAuth-Criteria-Met` (has a title) and
+`PlanDefinition/PriorAuth-Criteria-Not-Met` (no title; its single action is
+titled "Criteria not met"). Each has one action with no condition, no child
+actions and no `definitionCanonical`, so the viewer treats it as an outcome.
+
+#### Prior authorization node table
+
+Top-level action "Sample procedure prior authorization". Each decision has
+a leaf that ends the chain and a branch that continues it:
+
+| Level | Decision | Ends the chain (leaf) | Continues |
+| --- | --- | --- | --- |
+| 1 | Qualifying diagnosis | `No Qualifying Diagnosis` to Criteria not met | `Has Qualifying Diagnosis` |
+| 2 | First-line therapy tried | `No First Line Therapy` to Criteria not met | `Has First Line Therapy` |
+| 3 | Supporting documentation | `No Supporting Documentation` to Criteria not met | `Has Supporting Documentation` |
+| 4 | Exclusion condition A | `Has Exclusion Condition A` to Criteria not met | `No Exclusion Condition A` |
+| 5 | Exclusion condition B | `Has Exclusion Condition B` to Criteria not met | `No Exclusion Condition B` |
+| 6 | Exclusion condition C | `Has Exclusion Condition C` to Criteria not met; `Unknown Exclusion Status` to Criteria not met | `No Exclusion Condition C` to Criteria met |
+
+The edge label comes from the condition expression: `Has ...` is "Has",
+`No ...` is "No", and `Unknown Exclusion Status` is "Unknown".
+
+### Expected prior authorization results
+
+- There are eight outcome leaves: seven labelled "Criteria not met" and one
+  labelled "Criteria Met" (level 6, "No Exclusion Condition C"). Each is a
+  neutral **OUTCOME** pill with no **Open** button and no SUB-PLAN badge.
+- The "Criteria Met" label comes from the target's `title`. The "Criteria not
+  met" label comes from the single action's title, because that
+  PlanDefinition has no `title`.
+- The decision nodes have no badge and no "!" marker; every target resolves.
+- Edges are labelled "Has", "No" and, on the level 6 decision, one "Unknown".
+- Clicking a decision or leaf node opens the CQL drawer with that node's
+  define text, for example `define "Has Qualifying Diagnosis":` followed by
+  `exists [Condition: code in "Qualifying Diagnoses"]`. Most `No ...` defines are
+  `not "Has ..."`; level 6 also rules out the unknown case. There is no "not
+  found" report for any expression.
+- The value sets and the library are invented; nothing here compiles or runs.
+- The legend shows the **OUTCOME** pill, **Decision** and the **Has / No /
+  Unknown** edge labels. This graph has no sub-plan, activity or "!" nodes.
