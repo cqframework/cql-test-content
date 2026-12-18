@@ -1,0 +1,10 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "UAT-Request-Documentation",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/UAT-Request-Documentation",
+  "version": "1.0.0",
+  "name": "UATRequestDocumentation",
+  "title": "Request Clinical Documentation",
+  "status": "draft",
+  "kind": "Task"
+}

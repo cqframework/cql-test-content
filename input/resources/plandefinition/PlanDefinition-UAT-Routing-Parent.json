@@ -1,0 +1,51 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "UAT-Routing-Parent",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/UAT-Routing-Parent",
+  "version": "1.0.0",
+  "name": "UATRoutingParent",
+  "title": "UAT Routing Parent",
+  "status": "draft",
+  "type": { "coding": [ { "system": "http://terminology.hl7.org/CodeSystem/plan-definition-type", "code": "eca-rule" } ] },
+  "action": [ {
+    "id": "triage",
+    "title": "Prior auth triage",
+    "action": [ {
+      "id": "to-subplan",
+      "title": "Run step therapy check",
+      "condition": [ { "kind": "applicability", "expression": { "language": "text/cql-identifier", "expression": "Has Step Therapy Requirement" } } ],
+      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/UAT-Routing-StepTherapy|1.0.0"
+    }, {
+      "id": "to-activity",
+      "title": "Request clinical documentation",
+      "condition": [ { "kind": "applicability", "expression": { "language": "text/cql-identifier", "expression": "No Clinical Documentation" } } ],
+      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/UAT-Request-Documentation|1.0.0"
+    }, {
+      "id": "to-outcome",
+      "title": "Auto-approve",
+      "condition": [ { "kind": "applicability", "expression": { "language": "text/cql-identifier", "expression": "Has Auto Approval Criteria" } } ],
+      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Approved|1.0.0"
+    }, {
+      "id": "to-missing",
+      "title": "Refer to specialist (missing target)",
+      "condition": [ { "kind": "applicability", "expression": { "language": "text/cql-identifier", "expression": "Has Specialist Referral" } } ],
+      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/UAT-Does-Not-Exist"
+    }, {
+      "id": "to-subplan-decision",
+      "title": "Medical necessity review",
+      "condition": [ { "kind": "applicability", "expression": { "language": "text/cql-identifier", "expression": "Needs Medical Necessity Review" } } ],
+      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/UAT-Routing-StepTherapy|1.0.0",
+      "action": [ {
+        "id": "necessity-met",
+        "title": "Necessity met",
+        "condition": [ { "kind": "applicability", "expression": { "language": "text/cql-identifier", "expression": "Necessity Met" } } ],
+        "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Approved|1.0.0"
+      }, {
+        "id": "necessity-not-met",
+        "title": "Necessity not met",
+        "condition": [ { "kind": "applicability", "expression": { "language": "text/cql-identifier", "expression": "Necessity Not Met" } } ],
+        "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Denied|1.0.0"
+      } ]
+    } ]
+  } ]
+}
