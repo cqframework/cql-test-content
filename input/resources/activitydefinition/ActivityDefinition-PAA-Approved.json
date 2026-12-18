@@ -1,0 +1,10 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "PAA-Approved",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Approved",
+  "version": "1.0.0",
+  "name": "PAAApproved",
+  "title": "Prior Authorization Approved",
+  "status": "draft",
+  "kind": "Task"
+}

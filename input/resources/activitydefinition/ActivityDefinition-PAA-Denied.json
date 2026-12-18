@@ -1,0 +1,10 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "PAA-Denied",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Denied",
+  "version": "1.0.0",
+  "name": "PAADenied",
+  "title": "Prior Authorization Denied",
+  "status": "draft",
+  "kind": "Task"
+}

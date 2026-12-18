@@ -2,7 +2,8 @@
 
 Expected value of every define, for every test case, in this repo. Run a
 library with the VS Code CQL extension or the cql-mcp tools and compare the
-results with the tables here.
+results with the tables here. The last section gives the expected viewer
+results for the PlanDefinition samples in `input/resources`.
 
 How to read this file:
 
@@ -1654,3 +1655,57 @@ finds 0 cases and does not error.
 | `Gender` | `male` |
 | `Birth Year` | `1972` |
 | `Patient` | `Patient(id=3c9d7e10-6a41-4b52-8f01-1a2b3c4d5e02)` |
+
+## PlanDefinition routing samples
+
+Five resources in `input/resources`, opened in the vscode-cql CQL FHIR
+Resource Editor (open
+`input/resources/plandefinition/PlanDefinition-UAT-Routing-Parent.json` with
+**Open With... > CQL FHIR Resource Editor**). They have no test cases and no
+defines. The viewer resolves each action's `definitionCanonical` against the
+IG's `input/resources` index and draws a node by what the target is.
+
+The conditions use made-up expression names and there is no CQL library, so
+the CQL drawer reports the expressions as not found. That is expected.
+
+### Node table
+
+Actions under "Prior auth triage" in `PlanDefinition/UAT-Routing-Parent`:
+
+| Action | Routes to | Expected node |
+| --- | --- | --- |
+| Run step therapy check | `PlanDefinition/UAT-Routing-StepTherapy\|1.0.0` | SUB-PLAN card with **Open** |
+| Request clinical documentation | `ActivityDefinition/UAT-Request-Documentation\|1.0.0` | ACTIVITY dashed rectangle |
+| Auto-approve | `ActivityDefinition/PAA-Approved\|1.0.0` | Approved outcome pill |
+| Refer to specialist (missing target) | `PlanDefinition/UAT-Does-Not-Exist` | "!" marker, "not found in IG" |
+| Medical necessity review (has children) | `PlanDefinition/UAT-Routing-StepTherapy\|1.0.0` | decision node, SUB-PLAN badge with **Open** |
+
+Canonicals use the base `http://fhir.org/guides/cqf/cql-test-content/`. Only
+`UAT-Does-Not-Exist` is absent from the IG.
+
+### Expected viewer results
+
+- Approved and Denied outcomes render as outcome pills.
+- ActivityDefinition targets are dashed rectangles with an **ACTIVITY** badge
+  and the target's title.
+- Sub-plan targets are stacked cards with a **SUB-PLAN** badge. **Open** shows
+  the sub-plan's graph in an editor beside the current one; opening it again
+  only focuses that editor.
+- The missing target shows a "!" marker and the tooltip "not found in IG".
+  **Open** on it shows a warning and opens nothing.
+- Clicking a node (not the Open button) selects it and opens the CQL drawer.
+- Light, dark and high-contrast themes all keep borders, badges and the Open
+  button readable.
+- **Open** on the "Medical necessity review" decision node opens the
+  StepTherapy graph beside the view, without selecting the node or opening
+  the CQL drawer.
+- Index caching, with the CQL output channel at Debug level (**Developer: Set
+  Log Level...**) and watching for "Rebuilding definition index for ...":
+  - editing the parent PlanDefinition (for example a title) re-renders
+    without a rebuild log line;
+  - creating an ActivityDefinition file under `input/resources/` that matches
+    a missing target, or deleting one (for example
+    `ActivityDefinition-UAT-Request-Documentation.json`), updates the routing
+    on the next render;
+  - deleting or moving a folder under `input/resources/` also updates it;
+  - closing and reopening the viewer always rebuilds once.
