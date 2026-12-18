@@ -1,0 +1,323 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "PlanDefinition-Anticoagulation-Pathway",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PlanDefinition-Anticoagulation-Pathway",
+  "version": "1.0.0",
+  "name": "PlanDefinition_Anticoagulation_Pathway",
+  "title": "Anticoagulation Pathway",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-01",
+  "publisher": "UAT Sample Publisher",
+  "description": "Branching sample, 4 levels, selectionBehavior, relatedAction, multiple conditions, ActivityDefinitions.",
+  "contained": [
+    {
+      "resourceType": "Library",
+      "id": "effective-data-requirements",
+      "name": "EffectiveDataRequirements",
+      "status": "active",
+      "type": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/library-type",
+            "code": "module-definition"
+          }
+        ]
+      },
+      "relatedArtifact": [
+        {
+          "type": "depends-on",
+          "display": "Library AnticoagulationPathway",
+          "resource": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway|1.0.0"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        {
+          "url": "libraryName",
+          "valueString": "AnticoagulationPathway"
+        },
+        {
+          "url": "name",
+          "valueString": "Has Atrial Fibrillation"
+        },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Atrial Fibrillation\":\n  ..."
+        },
+        {
+          "url": "displaySequence",
+          "valueInteger": 0
+        }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        {
+          "url": "libraryName",
+          "valueString": "AnticoagulationPathway"
+        },
+        {
+          "url": "name",
+          "valueString": "Has High Stroke Risk"
+        },
+        {
+          "url": "statement",
+          "valueString": "define \"Has High Stroke Risk\":\n  ..."
+        },
+        {
+          "url": "displaySequence",
+          "valueInteger": 1
+        }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        {
+          "url": "libraryName",
+          "valueString": "AnticoagulationPathway"
+        },
+        {
+          "url": "name",
+          "valueString": "Has Renal Impairment"
+        },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Renal Impairment\":\n  ..."
+        },
+        {
+          "url": "displaySequence",
+          "valueInteger": 2
+        }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        {
+          "url": "libraryName",
+          "valueString": "AnticoagulationPathway"
+        },
+        {
+          "url": "name",
+          "valueString": "Has Active Bleeding"
+        },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Active Bleeding\":\n  ..."
+        },
+        {
+          "url": "displaySequence",
+          "valueInteger": 3
+        }
+      ]
+    }
+  ],
+  "library": [
+    "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway|1.0.0"
+  ],
+  "action": [
+    {
+      "id": "af-root",
+      "title": "Atrial Fibrillation Assessment",
+      "description": "Top-level decision.",
+      "selectionBehavior": "exactly-one",
+      "input": [
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-text",
+              "valueString": "Does the patient have atrial fibrillation?"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-featureExpression",
+              "valueExpression": {
+                "language": "text/cql-identifier",
+                "expression": "Has Atrial Fibrillation",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+              }
+            }
+          ],
+          "type": "Observation"
+        }
+      ],
+      "action": [
+        {
+          "title": "No Atrial Fibrillation",
+          "description": "Pathway not applicable.",
+          "condition": [
+            {
+              "kind": "applicability",
+              "expression": {
+                "language": "text/cql-identifier",
+                "expression": "No Atrial Fibrillation",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+              }
+            }
+          ],
+          "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Denied"
+        },
+        {
+          "id": "af-yes",
+          "title": "Atrial Fibrillation Present",
+          "description": "Assess stroke risk.",
+          "condition": [
+            {
+              "kind": "applicability",
+              "expression": {
+                "language": "text/cql-identifier",
+                "expression": "Has Atrial Fibrillation",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+              }
+            }
+          ],
+          "selectionBehavior": "all",
+          "action": [
+            {
+              "title": "Low Stroke Risk",
+              "description": "CHA2DS2-VASc below threshold.",
+              "condition": [
+                {
+                  "kind": "applicability",
+                  "expression": {
+                    "language": "text/cql-identifier",
+                    "expression": "No High Stroke Risk",
+                    "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+                  }
+                }
+              ],
+              "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Pending"
+            },
+            {
+              "id": "risk-high",
+              "title": "High Stroke Risk",
+              "description": "Check bleeding and renal function.",
+              "condition": [
+                {
+                  "kind": "applicability",
+                  "expression": {
+                    "language": "text/cql-identifier",
+                    "expression": "Has High Stroke Risk",
+                    "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+                  }
+                },
+                {
+                  "kind": "start",
+                  "expression": {
+                    "language": "text/cql-identifier",
+                    "expression": "Has Atrial Fibrillation",
+                    "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+                  }
+                }
+              ],
+              "selectionBehavior": "exactly-one",
+              "action": [
+                {
+                  "title": "Active Bleeding",
+                  "description": "Anticoagulation contraindicated.",
+                  "condition": [
+                    {
+                      "kind": "applicability",
+                      "expression": {
+                        "language": "text/cql-identifier",
+                        "expression": "Has Active Bleeding",
+                        "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+                      }
+                    }
+                  ],
+                  "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Denied"
+                },
+                {
+                  "id": "no-bleed",
+                  "title": "No Active Bleeding",
+                  "description": "Select dose by renal function.",
+                  "condition": [
+                    {
+                      "kind": "applicability",
+                      "expression": {
+                        "language": "text/cql-identifier",
+                        "expression": "No Active Bleeding",
+                        "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+                      }
+                    }
+                  ],
+                  "selectionBehavior": "at-most-one",
+                  "action": [
+                    {
+                      "title": "Standard Dose Apixaban",
+                      "description": "Normal renal function.",
+                      "condition": [
+                        {
+                          "kind": "applicability",
+                          "expression": {
+                            "language": "text/cql-identifier",
+                            "expression": "No Renal Impairment",
+                            "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+                          }
+                        }
+                      ],
+                      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Start-Apixaban"
+                    },
+                    {
+                      "title": "Reduced Dose Apixaban",
+                      "description": "Renal impairment.",
+                      "condition": [
+                        {
+                          "kind": "applicability",
+                          "expression": {
+                            "language": "text/cql-identifier",
+                            "expression": "Has Renal Impairment",
+                            "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+                          }
+                        }
+                      ],
+                      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Start-Apixaban-Reduced"
+                    },
+                    {
+                      "title": "Obtain Renal Function",
+                      "description": "eGFR unknown; order panel first.",
+                      "condition": [
+                        {
+                          "kind": "applicability",
+                          "expression": {
+                            "language": "text/cql-identifier",
+                            "expression": "Unknown Renal Function",
+                            "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/AnticoagulationPathway"
+                          }
+                        }
+                      ],
+                      "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Order-Renal-Panel",
+                      "relatedAction": [
+                        {
+                          "actionId": "no-bleed",
+                          "relationship": "after-start"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "Refer To Cardiology",
+                  "description": "Always offered on the high-risk branch.",
+                  "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Refer-Cardiology",
+                  "relatedAction": [
+                    {
+                      "actionId": "no-bleed",
+                      "relationship": "concurrent-with-start"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

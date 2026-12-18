@@ -1,0 +1,8 @@
+{
+  "resourceType": "Observation",
+  "id": "obs-1",
+  "status": "final",
+  "code": {
+    "text": "Wrong type in questionnaire folder"
+  }
+}

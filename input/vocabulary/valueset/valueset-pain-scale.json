@@ -1,0 +1,29 @@
+{
+  "resourceType": "ValueSet",
+  "id": "pain-scale",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/pain-scale",
+  "version": "1.0.0",
+  "name": "pain_scale",
+  "title": "Pain Scale (expansion only)",
+  "status": "active",
+  "expansion": {
+    "timestamp": "2026-12-01T00:00:00Z",
+    "contains": [
+      {
+        "system": "http://fhir.org/guides/cqf/cql-test-content/pain",
+        "code": "0",
+        "display": "No pain"
+      },
+      {
+        "system": "http://fhir.org/guides/cqf/cql-test-content/pain",
+        "code": "5",
+        "display": "Moderate"
+      },
+      {
+        "system": "http://fhir.org/guides/cqf/cql-test-content/pain",
+        "code": "10",
+        "display": "Worst possible"
+      }
+    ]
+  }
+}

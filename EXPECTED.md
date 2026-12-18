@@ -2,8 +2,8 @@
 
 Expected value of every define, for every test case, in this repo. Run a
 library with the VS Code CQL extension or the cql-mcp tools and compare the
-results with the tables here. The last section gives the expected viewer
-results for the PlanDefinition samples in `input/resources`.
+results with the tables here. The last two sections give the expected viewer
+results for the PlanDefinition and Questionnaire samples in `input/resources`.
 
 How to read this file:
 
@@ -1658,7 +1658,8 @@ finds 0 cases and does not error.
 
 ## PlanDefinition routing samples
 
-Eight resources in `input/resources`, opened in the vscode-cql CQL FHIR
+Eight resources (the routing and prior authorization samples) in
+`input/resources`, opened in the vscode-cql CQL FHIR
 Resource Editor (open
 `input/resources/plandefinition/PlanDefinition-UAT-Routing-Parent.json` with
 **Open With... > CQL FHIR Resource Editor**). They have no test cases and no
@@ -1758,3 +1759,67 @@ The edge label comes from the condition expression: `Has ...` is "Has",
 - The value sets and the library are invented; nothing here compiles or runs.
 - The legend shows the **OUTCOME** pill, **Decision** and the **Has / No /
   Unknown** edge labels. This graph has no sub-plan, activity or "!" nodes.
+
+## Questionnaire viewer samples
+
+Graph PlanDefinitions, a questionnaire-style PlanDefinition, Questionnaires,
+local value sets and edge cases in `input/resources` and
+`input/vocabulary/valueset`, for the vscode-cql CQL FHIR Resource Editor. They
+have no test cases and no defines.
+
+To open a file, right-click it in the Explorer, choose **Open With...** and
+then **CQL FHIR Resource Editor**. The editor is never the default, so the text
+editor stays available. It is offered for file names or folders matching
+`*PlanDefinition*.json`, `*/plandefinition/*.json`, `*Questionnaire*.json` and
+`*/questionnaire/*.json`. Warnings (value sets, invalid JSON) go to the CQL
+extension output channel ("Log" below), not the UI.
+
+The viewer reads only the file itself plus, in an IG, the definitions under
+`input/resources` and the value sets under `input/vocabulary/valueset`.
+`cqf-logicDefinition` extensions supply the CQL drawer text and the contained
+Library's `relatedArtifact` maps library names to canonicals. The libraries
+the PlanDefinitions name (`AnticoagulationPathway`, `PreOpScreening`,
+`StatinEca`) are not in this repo, and nothing here compiles or runs.
+`answerValueSet` URLs are resolved to
+`input/vocabulary/valueset/valueset-<last URL segment>.json`, found by walking
+up from the opened file to the nearest `ig.ini`.
+
+### PlanDefinition graph samples
+
+Paths are in `input/resources/plandefinition/`.
+
+| File | What to check | Expected result |
+| --- | --- | --- |
+| `PlanDefinition-Statin-ECA.json` | Open and inspect the graph | "PlanDefinition Graph" toolbar; 3 nodes and 2 edges: decision "Adult With Diabetes" with two terminal children. Edges are labelled "Has" and "No" (from the condition expression prefix). "Recommend Statin Therapy" is an Approved outcome pill and "No Statin Recommendation" is a Denied pill |
+| `PlanDefinition-Statin-ECA.json` | Click a node, open the CQL drawer | The action list scrolls to the node; the drawer shows the `cqf-logicDefinition` statements for "Has Statin Indication", "No Statin Indication" and "Has Diabetes" |
+| `PlanDefinition-Anticoagulation-Pathway.json` | Depth and edges | Four nesting levels (root, AF present, high stroke risk, no active bleeding). Edges are labelled "Has", "No" or "Unknown" where the condition expression starts with that word; the unconditional "Refer To Cardiology" edge has no label |
+| `PlanDefinition-Anticoagulation-Pathway.json` | Outcome targets | "No Atrial Fibrillation" and "Active Bleeding" are Denied pills; "Low Stroke Risk" is a Pending pill. `PAA-Approved`, `PAA-Denied` and `PAA-Pending` map to Approved, Denied and Pending by the `PAA-` suffix of the canonical |
+| `PlanDefinition-Anticoagulation-Pathway.json` | ActivityDefinition targets | "Standard Dose Apixaban", "Reduced Dose Apixaban", "Obtain Renal Function" and "Refer To Cardiology" are dashed ACTIVITY nodes showing the target's title (for example "Start apixaban"). Selecting one shows an Activity details card (kind, codes, and so on, from the ActivityDefinition). `selectionBehavior` and `relatedAction` are not shown |
+| `PlanDefinition-Anticoagulation-Pathway.json` | Layout persistence | Drag nodes, toggle TB/LR, close and reopen: the saved positions are restored (workspaceState) |
+| `PlanDefinition-Pre-Op-Screening.json` | Questionnaire-style PlanDefinition | Opens as the graph with a **Graph / Questionnaire** toggle in the toolbar. **Questionnaire** shows "Questionnaire Preview" with four yes/no questions, all required: the three question texts plus the fallback "Question 4". Help text is shown for items with `cpg-input-description`. **Graph** switches back. Plain PlanDefinitions show no toggle |
+| `PlanDefinition-Generate-Flag-Nested.json` | Generate flag set, nested action | Falls back to the graph view (a generated questionnaire requires no nested actions) |
+| `PlanDefinition-Leaf-No-Canonical.json` | Leaves with no canonical or title | Graph with a decision "Parent" and two terminal nodes with no outcome; the untitled leaf is titled "Untitled Action" |
+| `PlanDefinition-Empty-Actions.json` | No actions | Graph view with 0 nodes and 0 edges; no error page |
+| `PlanDefinition-Not-A-PlanDefinition.json` | File name matches, `resourceType` is Patient | Red error page "Not a supported FHIR resource" with "Close this tab to return to the default text editor." |
+| `PlanDefinition-Malformed.json` | Truncated JSON | Red error page "Invalid JSON" |
+
+### Questionnaire samples
+
+Paths are in `input/resources/questionnaire/` unless noted.
+
+| File | What to check | Expected result |
+| --- | --- | --- |
+| `Questionnaire-All-Item-Types.json` | Item rendering | The preview renders display, nested groups (repeating group "Medical history"), string, text, boolean, integer, decimal, date, multi-select choice with `answerOption`, choices from value sets, and required markers. The widgets are the choice of `@aehrc/smart-forms-renderer` |
+| `Questionnaire-All-Item-Types.json` | `enableWhen` | "Packs per day" appears only after "Smoking status" is Current smoker; "Describe allergies" only after allergies is Yes; the minor warning only when age is under 18; the last item only when consent is true and age is 65 or more |
+| `Questionnaire-All-Item-Types.json` | Local value sets | "Smoking status" lists Current smoker, Former smoker and Never smoker (built from `compose`); "Pain level" lists No pain, Moderate and Worst possible (from `expansion`); contained `#contained-yn` lists Yes and No. The Log has no warnings for this file |
+| `Questionnaire-All-Item-Types.json` | Live edit | Edit the title in the text editor, side by side: the preview refreshes after about 200 ms. Invalid intermediate JSON is ignored silently (Log at debug level only) |
+| `Questionnaire-All-Item-Types.json` | Save Response | Writes `input/tests/questionnaire-responses/QuestionnaireResponse-All-Item-Types.json` (the `Questionnaire-` prefix is swapped; the folder is created on first save) and shows a "Saved" notification with **Open** and **Reveal in Explorer** buttons. Saving again shows a modal "... already exists. Overwrite it?" with an **Overwrite** button; choosing it writes the file and says "Updated", dismissing it writes nothing. The CQL Explorer is unchanged. The folder is gitignored; delete the file afterwards |
+| `zz-no-prefix-DESTRUCTIVE.json` | Save Response on a file not named `Questionnaire-*` | Writes `input/tests/questionnaire-responses/QuestionnaireResponse-zz-no-prefix-DESTRUCTIVE.json`. The source file is unchanged (regression check for an overwrite bug). If the target file already exists, a modal "Overwrite it?" confirmation appears first; dismissing it leaves the file untouched. Delete the response afterwards |
+| `Questionnaire-Missing-ValueSets.json` | Value set not found locally | Each missing item shows a single placeholder option `[Terminology not loaded] <url>`; the "present" item lists real options. The Log has `ValueSet not found locally` with `Add: input/vocabulary/valueset/valueset-<id>.json` for `does-not-exist` and for the OID (the id is the OID digits) |
+| `Questionnaire-Missing-ValueSets.json` | System-only compose | `valueset-system-only.json` gives a placeholder option. The Log has the warning `ValueSet has no inline concepts or expansion` and then `ValueSet not found locally` (two warnings for one file) |
+| `Questionnaire-No-Items.json` | No items | The preview opens with an empty form; no error page |
+| `Questionnaire-Wrong-Type.json` | Observation in the questionnaire folder | Error page "Not a supported FHIR resource" |
+| `QuestionnaireResponse-All-Item-Types.json` | A QuestionnaireResponse in the questionnaire folder | A sample response for `All-Item-Types`. The folder matches the editor, so it is offered under Open With and shows the error page "QuestionnaireResponses cannot be viewed here. Open the Questionnaire instead." |
+| `input/resources/misc/my-Questionnaire-by-name-only.json` | File name pattern outside the folders | The editor is offered under Open With; it renders one string question |
+| `*.cql`, `input/vocabulary/valueset/*.json` | Editor not offered for non-matching files | Open With does not list "CQL FHIR Resource Editor" |
+| any matched file, in the text editor | Read-only | The viewer never edits the source; the only write path is Save Response |

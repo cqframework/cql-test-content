@@ -4,6 +4,9 @@
 # VS Code extension Execute CQL output
 **/input/tests/results/
 
+# VS Code extension viewer Save Response output
+**/input/tests/questionnaire-responses/
+
 # IG Publisher output
 /output/
 /temp/

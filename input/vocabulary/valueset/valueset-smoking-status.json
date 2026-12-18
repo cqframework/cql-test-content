@@ -1,0 +1,30 @@
+{
+  "resourceType": "ValueSet",
+  "id": "smoking-status",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/smoking-status",
+  "version": "1.0.0",
+  "name": "smoking_status",
+  "title": "Smoking Status (compose only)",
+  "status": "active",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "77176002",
+            "display": "Current smoker"
+          },
+          {
+            "code": "8517006",
+            "display": "Former smoker"
+          },
+          {
+            "code": "266919005",
+            "display": "Never smoker"
+          }
+        ]
+      }
+    ]
+  }
+}

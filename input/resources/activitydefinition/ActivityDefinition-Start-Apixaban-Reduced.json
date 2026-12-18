@@ -1,0 +1,20 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "Start-Apixaban-Reduced",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Start-Apixaban-Reduced",
+  "version": "1.0.0",
+  "name": "Start_Apixaban_Reduced",
+  "title": "Start apixaban (reduced dose)",
+  "status": "draft",
+  "description": "Reduced dose for renal impairment.",
+  "kind": "MedicationRequest",
+  "code": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "1364430",
+        "display": "apixaban 2.5 MG Oral Tablet"
+      }
+    ]
+  }
+}

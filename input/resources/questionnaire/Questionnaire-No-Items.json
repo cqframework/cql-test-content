@@ -1,0 +1,6 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "Questionnaire-No-Items",
+  "status": "draft",
+  "title": "Questionnaire with no items"
+}

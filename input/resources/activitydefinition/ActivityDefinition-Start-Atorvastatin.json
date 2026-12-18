@@ -1,0 +1,20 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "Start-Atorvastatin",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Start-Atorvastatin",
+  "version": "1.0.0",
+  "name": "Start_Atorvastatin",
+  "title": "Start atorvastatin",
+  "status": "draft",
+  "description": "Start moderate/high intensity statin.",
+  "kind": "MedicationRequest",
+  "code": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "617310",
+        "display": "atorvastatin 40 MG Oral Tablet"
+      }
+    ]
+  }
+}

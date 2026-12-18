@@ -1,0 +1,95 @@
+{
+  "resourceType": "QuestionnaireResponse",
+  "status": "in-progress",
+  "item": [
+    {
+      "linkId": "demographics",
+      "text": "Patient Information",
+      "item": [
+        {
+          "linkId": "name",
+          "text": "Preferred name",
+          "answer": [
+            {
+              "valueString": "Just Me"
+            }
+          ]
+        },
+        {
+          "linkId": "history",
+          "text": "Medical history",
+          "item": [
+            {
+              "linkId": "history.condition",
+              "text": "Condition",
+              "answer": [
+                {
+                  "valueString": "Sick"
+                }
+              ]
+            },
+            {
+              "linkId": "history.onset",
+              "text": "Onset date",
+              "answer": [
+                {
+                  "valueDate": "2026-12-18"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "consent",
+      "text": "Patient consents to treatment",
+      "answer": [
+        {
+          "valueBoolean": true
+        }
+      ]
+    },
+    {
+      "linkId": "age",
+      "text": "Age in years",
+      "answer": [
+        {
+          "valueInteger": 55
+        }
+      ]
+    },
+    {
+      "linkId": "weight",
+      "text": "Weight (kg)",
+      "answer": [
+        {
+          "valueDecimal": 100
+        }
+      ]
+    },
+    {
+      "linkId": "visit-date",
+      "text": "Date of visit",
+      "answer": [
+        {
+          "valueDate": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "linkId": "symptoms",
+      "text": "Symptoms (select all that apply)",
+      "answer": [
+        {
+          "valueCoding": {
+            "system": "http://snomed.info/sct",
+            "code": "386661006",
+            "display": "Fever"
+          }
+        }
+      ]
+    }
+  ],
+  "questionnaire": "http://fhir.org/guides/cqf/cql-test-content/Questionnaire/All-Item-Types|1.0.0"
+}

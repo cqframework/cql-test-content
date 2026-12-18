@@ -1,0 +1,8 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "PlanDefinition-Empty-Actions",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PlanDefinition-Empty-Actions",
+  "status": "draft",
+  "title": "Empty PlanDefinition (no actions)",
+  "description": "No action array at all."
+}

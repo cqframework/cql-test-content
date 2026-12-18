@@ -1,0 +1,10 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "PAA-Pending",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Pending",
+  "version": "1.0.0",
+  "name": "PAAPending",
+  "title": "Prior Authorization Pending",
+  "status": "draft",
+  "kind": "Task"
+}

@@ -1,0 +1,19 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "PlanDefinition-Leaf-No-Canonical",
+  "status": "draft",
+  "title": "Leaf actions without definitionCanonical",
+  "action": [
+    {
+      "title": "Parent",
+      "action": [
+        {
+          "title": "Leaf with no canonical, no condition"
+        },
+        {
+          "description": "Leaf with no title"
+        }
+      ]
+    }
+  ]
+}

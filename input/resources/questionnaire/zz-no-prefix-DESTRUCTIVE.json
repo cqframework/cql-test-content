@@ -1,0 +1,13 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "no-prefix",
+  "status": "draft",
+  "title": "No-prefix Questionnaire (see README: Save Response may overwrite this file)",
+  "item": [
+    {
+      "linkId": "a",
+      "text": "Sample boolean",
+      "type": "boolean"
+    }
+  ]
+}

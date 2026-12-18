@@ -1,0 +1,20 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "Start-Apixaban",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Start-Apixaban",
+  "version": "1.0.0",
+  "name": "Start_Apixaban",
+  "title": "Start apixaban",
+  "status": "draft",
+  "description": "Direct oral anticoagulant, standard dose.",
+  "kind": "MedicationRequest",
+  "code": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "1364430",
+        "display": "apixaban 5 MG Oral Tablet"
+      }
+    ]
+  }
+}
