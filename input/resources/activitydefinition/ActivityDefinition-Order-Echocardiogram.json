@@ -1,0 +1,20 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "Order-Echocardiogram",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Order-Echocardiogram",
+  "version": "1.0.0",
+  "name": "Order_Echocardiogram",
+  "title": "Order echocardiogram",
+  "status": "draft",
+  "description": "Baseline echocardiogram.",
+  "kind": "ServiceRequest",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "40701008",
+        "display": "Echocardiography"
+      }
+    ]
+  }
+}

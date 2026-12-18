@@ -1,0 +1,20 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "Refer-Cardiology",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Refer-Cardiology",
+  "version": "1.0.0",
+  "name": "Refer_Cardiology",
+  "title": "Refer to cardiology",
+  "status": "draft",
+  "description": "Specialist referral.",
+  "kind": "ServiceRequest",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "306181000",
+        "display": "Referral to cardiology service"
+      }
+    ]
+  }
+}

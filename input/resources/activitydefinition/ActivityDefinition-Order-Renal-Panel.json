@@ -1,0 +1,20 @@
+{
+  "resourceType": "ActivityDefinition",
+  "id": "Order-Renal-Panel",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/Order-Renal-Panel",
+  "version": "1.0.0",
+  "name": "Order_Renal_Panel",
+  "title": "Order renal function panel",
+  "status": "draft",
+  "description": "Obtain eGFR when unknown.",
+  "kind": "ServiceRequest",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "167087006",
+        "display": "Renal function test"
+      }
+    ]
+  }
+}

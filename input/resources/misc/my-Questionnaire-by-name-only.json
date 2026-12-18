@@ -1,0 +1,13 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "by-name",
+  "status": "draft",
+  "title": "Matched by filename pattern only (folder is misc)",
+  "item": [
+    {
+      "linkId": "a",
+      "text": "Sample string",
+      "type": "string"
+    }
+  ]
+}

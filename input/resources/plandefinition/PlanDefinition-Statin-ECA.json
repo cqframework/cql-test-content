@@ -1,0 +1,165 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "PlanDefinition-Statin-ECA",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/PlanDefinition-Statin-ECA",
+  "version": "1.0.0",
+  "name": "PlanDefinition_Statin_ECA",
+  "title": "Statin Eligibility ECA",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-01",
+  "publisher": "UAT Sample Publisher",
+  "description": "Simple ECA: one decision node, two terminal outcomes.",
+  "contained": [
+    {
+      "resourceType": "Library",
+      "id": "effective-data-requirements",
+      "name": "EffectiveDataRequirements",
+      "status": "active",
+      "type": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/library-type",
+            "code": "module-definition"
+          }
+        ]
+      },
+      "relatedArtifact": [
+        {
+          "type": "depends-on",
+          "display": "Library StatinEca",
+          "resource": "http://fhir.org/guides/cqf/cql-test-content/Library/StatinEca|1.0.0"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        {
+          "url": "libraryName",
+          "valueString": "StatinEca"
+        },
+        {
+          "url": "name",
+          "valueString": "Has Statin Indication"
+        },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Statin Indication\":\n  \"Has Diabetes\" and \"Age 40 To 75\""
+        },
+        {
+          "url": "displaySequence",
+          "valueInteger": 0
+        }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        {
+          "url": "libraryName",
+          "valueString": "StatinEca"
+        },
+        {
+          "url": "name",
+          "valueString": "No Statin Indication"
+        },
+        {
+          "url": "statement",
+          "valueString": "define \"No Statin Indication\":\n  not \"Has Statin Indication\""
+        },
+        {
+          "url": "displaySequence",
+          "valueInteger": 1
+        }
+      ]
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        {
+          "url": "libraryName",
+          "valueString": "StatinEca"
+        },
+        {
+          "url": "name",
+          "valueString": "Has Diabetes"
+        },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Diabetes\":\n  exists ([Condition] C where C.clinicalStatus.coding.code contains 'active')"
+        },
+        {
+          "url": "displaySequence",
+          "valueInteger": 2
+        }
+      ]
+    }
+  ],
+  "library": [
+    "http://fhir.org/guides/cqf/cql-test-content/Library/StatinEca|1.0.0"
+  ],
+  "action": [
+    {
+      "title": "Adult With Diabetes",
+      "description": "Adults 40-75 with active diabetes are statin candidates.",
+      "input": [
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-text",
+              "valueString": "Does the patient have active diabetes?"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-description",
+              "valueMarkdown": "Active diabetes diagnosis on the problem list"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-featureExpression",
+              "valueExpression": {
+                "language": "text/cql-identifier",
+                "expression": "Has Diabetes",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/StatinEca"
+              }
+            }
+          ],
+          "type": "Observation"
+        }
+      ],
+      "action": [
+        {
+          "title": "Recommend Statin Therapy",
+          "description": "Statin indicated.",
+          "condition": [
+            {
+              "kind": "applicability",
+              "expression": {
+                "language": "text/cql-identifier",
+                "expression": "Has Statin Indication",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/StatinEca"
+              }
+            }
+          ],
+          "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Approved"
+        },
+        {
+          "title": "No Statin Recommendation",
+          "description": "No statin indication found.",
+          "condition": [
+            {
+              "kind": "applicability",
+              "expression": {
+                "language": "text/cql-identifier",
+                "expression": "No Statin Indication",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/StatinEca"
+              }
+            }
+          ],
+          "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Denied"
+        }
+      ]
+    }
+  ]
+}

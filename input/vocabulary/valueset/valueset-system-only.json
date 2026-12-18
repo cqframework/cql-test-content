@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "system-only",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/system-only",
+  "version": "1.0.0",
+  "name": "system_only",
+  "title": "System-only compose",
+  "status": "active",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct"
+      }
+    ]
+  }
+}

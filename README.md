@@ -31,29 +31,72 @@ Some content is broken on purpose: `CompileErrorSample` does not compile,
 `FormattingSample` is badly formatted. Their `EXPECTED.md` sections say what
 each failure should look like.
 
+The viewer samples in `input/resources` and `input/vocabulary/valueset` are
+broken on purpose too, so the viewer's error paths can be checked:
+
+- `PlanDefinition-Malformed.json` is truncated JSON.
+- `PlanDefinition-Not-A-PlanDefinition.json` is a Patient in a PlanDefinition
+  file.
+- `Questionnaire-Wrong-Type.json` is an Observation in the questionnaire
+  folder.
+- `valueset-system-only.json` has a `compose` with a system and no concepts.
+- `Questionnaire-Missing-ValueSets.json` points at value sets that do not
+  exist.
+- The edge-case PlanDefinitions (`Empty-Actions`, `Leaf-No-Canonical`,
+  `Generate-Flag-Nested`) are valid but unusual.
+- `PlanDefinition-Malformed.json` must stay invalid; do not "fix" it.
+
+The CQL tools ignore all of these.
+
 ## Resources
 
-Five PlanDefinitions and three ActivityDefinitions in `input/resources`, for
+PlanDefinitions, ActivityDefinitions, Questionnaires and local value sets for
 the vscode-cql FHIR resource viewer
 ([#205](https://github.com/cqframework/vscode-cql/issues/205),
-[#210](https://github.com/cqframework/vscode-cql/issues/210)). They have no
-tests of their own; open `PlanDefinition-UAT-Routing-Parent.json` or
-`PlanDefinition-PriorAuth-Sample.json` with the CQL FHIR Resource Editor. The
-expected viewer results are in [EXPECTED.md](EXPECTED.md), in the section
-"PlanDefinition routing samples".
+[#210](https://github.com/cqframework/vscode-cql/issues/210)): 13
+PlanDefinitions and 10 ActivityDefinitions in `input/resources`, 6 files in
+`input/resources/questionnaire`, 1 in `input/resources/misc` and 6 value sets
+in `input/vocabulary/valueset`. They have no tests of their own; open
+`PlanDefinition-UAT-Routing-Parent.json`, `PlanDefinition-PriorAuth-Sample.json`
+or `Questionnaire-All-Item-Types.json` with the CQL FHIR Resource Editor. The
+expected viewer results are in [EXPECTED.md](EXPECTED.md), in the sections
+"PlanDefinition routing samples" and "Questionnaire viewer samples".
+
+Routing and prior authorization samples:
 
 | Resource | Exercises |
 | --- | --- |
 | `PlanDefinition/UAT-Routing-Parent` | `definitionCanonical` routing from actions to a sub-plan, an activity, outcome pills and a missing target; a decision node that also routes to a sub-plan |
 | `PlanDefinition/UAT-Routing-StepTherapy` | Sub-plan target, with Approved and Denied outcome actions |
 | `ActivityDefinition/UAT-Request-Documentation` | Activity target |
-| `ActivityDefinition/PAA-Approved`, `ActivityDefinition/PAA-Denied` | Outcome targets |
+| `ActivityDefinition/PAA-Approved`, `PAA-Denied`, `PAA-Pending` | Outcome targets (the viewer matches the `PAA-` suffix) |
 | `PlanDefinition/PriorAuth-Sample` | A six-level decision chain with Has, No and Unknown edges, embedded `cqf-logicDefinition` define text for the CQL drawer, and outcome PlanDefinition targets |
 | `PlanDefinition/PriorAuth-Criteria-Met`, `PlanDefinition/PriorAuth-Criteria-Not-Met` | Outcome PlanDefinitions (one action, no condition, no definition): one with a title, one without |
 
 The parent also points at `PlanDefinition/UAT-Does-Not-Exist`, which is
-missing on purpose. They also exercise the viewer's IG index refresh when
-resource files are created, deleted or moved. The CQL tools ignore them.
+missing on purpose.
+
+Questionnaire viewer samples:
+
+| Group | Resources | Exercises |
+| --- | --- | --- |
+| Graph PlanDefinitions | `PlanDefinition-Statin-ECA`, `PlanDefinition-Anticoagulation-Pathway` | Decision graphs with Has, No and Unknown edges, outcome pills, the CQL drawer and (Anticoagulation) ActivityDefinition targets |
+| Activity targets | `ActivityDefinition-Start-Apixaban`, `-Start-Apixaban-Reduced`, `-Start-Atorvastatin`, `-Order-Echocardiogram`, `-Order-Renal-Panel`, `-Refer-Cardiology` | Dashed ACTIVITY nodes and the Activity details card (Start-Atorvastatin and Order-Echocardiogram are not referenced by any PlanDefinition) |
+| Questionnaire-style PlanDefinition | `PlanDefinition-Pre-Op-Screening` | Graph / Questionnaire toggle; four yes/no questions |
+| Questionnaires | `questionnaire/Questionnaire-All-Item-Types`, `Questionnaire-Missing-ValueSets`, `Questionnaire-No-Items`, `QuestionnaireResponse-All-Item-Types` | Item rendering, `enableWhen`, local and missing value sets, an empty form, a sample response |
+| Save Response and filename matching | `questionnaire/zz-no-prefix-DESTRUCTIVE`, `misc/my-Questionnaire-by-name-only` | Save Response on a file not named `Questionnaire-*`; a Questionnaire matched by file name only |
+| Value sets | `valueset-smoking-status`, `valueset-pain-scale`, `valueset-system-only` | `compose` and `expansion` resolution and a system-only value set |
+| Edge cases | `PlanDefinition-Malformed`, `-Not-A-PlanDefinition`, `-Empty-Actions`, `-Leaf-No-Canonical`, `-Generate-Flag-Nested`, `Questionnaire-Wrong-Type` | Error pages and unusual PlanDefinitions |
+
+The new value set files are named `valueset-<id>.json`, because the viewer
+resolves an `answerValueSet` by `valueset-<last URL segment>.json`. The older
+value sets here are named `ValueSet-<id>.json`; they are used by the CQL
+libraries and not by the viewer. The viewer samples also exercise the viewer's
+IG index refresh when resource files are created, deleted or moved. The CQL
+tools ignore them.
+
+Saving a response from the viewer writes to
+`input/tests/questionnaire-responses/`, which is gitignored.
 
 ## Purpose
 
@@ -85,8 +128,10 @@ cql-test-content/
     resources/
       plandefinition/       PlanDefinition samples for the resource viewer
       activitydefinition/   ActivityDefinition samples for the resource viewer
+      questionnaire/        Questionnaire samples and edge cases for the viewer
+      misc/                 Questionnaire matched by file name only
     vocabulary/
-      valueset/             local value sets (JSON)
+      valueset/             local value sets (JSON), including viewer samples
     tests/
       config.jsonc          parameters, validation and run settings
       measure/<Measure>/<case-id>/
@@ -94,11 +139,12 @@ cql-test-content/
       shared-resources/     shared resources, read through sharedDirs
       FlatLayoutSample/<case-id>/          layout deviation (flat)
       PlanDefinition/StandardLayoutSample/<case-id>/
+      questionnaire-responses/             written by Save Response (gitignored)
 ```
 
 There are no Library or Measure resources; the tools read the `.cql` files
-directly. `input/resources` holds only the PlanDefinition and
-ActivityDefinition samples.
+directly. `input/resources` holds only the viewer samples (PlanDefinition,
+ActivityDefinition, Questionnaire).
 
 - `ig.ini` names the IG resource (`input/cql-test-content.json`), the
   template (`fhir2.base.template#0.1.0`) and FHIR version 4.0.1. The CQL

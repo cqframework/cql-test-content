@@ -1,0 +1,148 @@
+{
+  "resourceType": "PlanDefinition",
+  "id": "PlanDefinition-Generate-Flag-Nested",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/PlanDefinition/Generate-Flag-Nested",
+  "version": "1.0.0",
+  "name": "PlanDefinition_Pre_Op_Screening",
+  "title": "Generate flag set but nested actions",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-01",
+  "publisher": "UAT Sample Publisher",
+  "description": "Questionnaire-style PlanDefinition (cpg-questionnaire-generate=true, flat action).",
+  "contained": [
+    {
+      "resourceType": "Library",
+      "id": "effective-data-requirements",
+      "name": "EffectiveDataRequirements",
+      "status": "active",
+      "type": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/library-type",
+            "code": "module-definition"
+          }
+        ]
+      },
+      "relatedArtifact": [
+        {
+          "type": "depends-on",
+          "display": "Library PreOpScreening",
+          "resource": "http://fhir.org/guides/cqf/cql-test-content/Library/PreOpScreening|1.0.0"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-questionnaire-generate",
+      "valueBoolean": true
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+      "extension": [
+        {
+          "url": "libraryName",
+          "valueString": "PreOpScreening"
+        },
+        {
+          "url": "name",
+          "valueString": "Has Cardiac History"
+        },
+        {
+          "url": "statement",
+          "valueString": "define \"Has Cardiac History\":\n  ..."
+        },
+        {
+          "url": "displaySequence",
+          "valueInteger": 0
+        }
+      ]
+    }
+  ],
+  "library": [
+    "http://fhir.org/guides/cqf/cql-test-content/Library/PreOpScreening|1.0.0"
+  ],
+  "action": [
+    {
+      "title": "Pre-Operative Screening Questionnaire",
+      "description": "Screen before elective surgery.",
+      "input": [
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-text",
+              "valueString": "Does the patient have a history of cardiac disease?"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-description",
+              "valueMarkdown": "Any documented cardiac disease"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-featureExpression",
+              "valueExpression": {
+                "language": "text/cql-identifier",
+                "expression": "Has Cardiac History",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/PreOpScreening"
+              }
+            }
+          ],
+          "type": "Observation"
+        },
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-text",
+              "valueString": "Is the patient taking anticoagulants?"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-description",
+              "valueMarkdown": "Active anticoagulant medication request"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-featureExpression",
+              "valueExpression": {
+                "language": "text/cql-identifier",
+                "expression": "Takes Anticoagulants",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/PreOpScreening"
+              }
+            }
+          ],
+          "type": "Observation"
+        },
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-text",
+              "valueString": "Has the patient had a prior reaction to anesthesia?"
+            },
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-featureExpression",
+              "valueExpression": {
+                "language": "text/cql-identifier",
+                "expression": "Has Anesthesia Reaction",
+                "reference": "http://fhir.org/guides/cqf/cql-test-content/Library/PreOpScreening"
+              }
+            }
+          ],
+          "type": "Observation"
+        },
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/uv/cpg/StructureDefinition/cpg-input-description",
+              "valueMarkdown": "Input with no input-text and no featureExpression: expect fallback label 'Question 4'."
+            }
+          ],
+          "type": "Observation"
+        }
+      ],
+      "action": [
+        {
+          "title": "Nested child",
+          "definitionCanonical": "http://fhir.org/guides/cqf/cql-test-content/ActivityDefinition/PAA-Approved"
+        }
+      ]
+    }
+  ]
+}

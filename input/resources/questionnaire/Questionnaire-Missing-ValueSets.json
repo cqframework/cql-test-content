@@ -1,0 +1,41 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "Questionnaire-Missing-ValueSets",
+  "url": "http://fhir.org/guides/cqf/cql-test-content/Questionnaire/Missing-ValueSets",
+  "version": "1.0.0",
+  "name": "MissingValueSets",
+  "title": "Missing ValueSets Sample",
+  "status": "draft",
+  "item": [
+    {
+      "linkId": "missing-url",
+      "text": "Choice from a ValueSet that does not exist locally",
+      "type": "choice",
+      "answerValueSet": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/does-not-exist"
+    },
+    {
+      "linkId": "missing-oid",
+      "text": "Choice from a missing OID value set",
+      "type": "choice",
+      "answerValueSet": "urn:oid:2.16.840.1.113883.3.464.1003.101.12.1001"
+    },
+    {
+      "linkId": "no-concepts",
+      "text": "Choice from a file with compose by system only (no concepts)",
+      "type": "choice",
+      "answerValueSet": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/system-only"
+    },
+    {
+      "linkId": "corrupt",
+      "text": "Choice from a ValueSet file containing malformed JSON",
+      "type": "choice",
+      "answerValueSet": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/corrupt-vs"
+    },
+    {
+      "linkId": "present",
+      "text": "Control: choice from a ValueSet that does exist",
+      "type": "choice",
+      "answerValueSet": "http://fhir.org/guides/cqf/cql-test-content/ValueSet/smoking-status"
+    }
+  ]
+}
