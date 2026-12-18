@@ -33,13 +33,14 @@ each failure should look like.
 
 ## Resources
 
-Two PlanDefinitions and three ActivityDefinitions in `input/resources`, for
+Five PlanDefinitions and three ActivityDefinitions in `input/resources`, for
 the vscode-cql FHIR resource viewer
 ([#205](https://github.com/cqframework/vscode-cql/issues/205),
 [#210](https://github.com/cqframework/vscode-cql/issues/210)). They have no
-tests of their own; open `PlanDefinition-UAT-Routing-Parent.json` with the CQL
-FHIR Resource Editor. The expected viewer results are in
-[EXPECTED.md](EXPECTED.md), in the section "PlanDefinition routing samples".
+tests of their own; open `PlanDefinition-UAT-Routing-Parent.json` or
+`PlanDefinition-PriorAuth-Sample.json` with the CQL FHIR Resource Editor. The
+expected viewer results are in [EXPECTED.md](EXPECTED.md), in the section
+"PlanDefinition routing samples".
 
 | Resource | Exercises |
 | --- | --- |
@@ -47,6 +48,8 @@ FHIR Resource Editor. The expected viewer results are in
 | `PlanDefinition/UAT-Routing-StepTherapy` | Sub-plan target, with Approved and Denied outcome actions |
 | `ActivityDefinition/UAT-Request-Documentation` | Activity target |
 | `ActivityDefinition/PAA-Approved`, `ActivityDefinition/PAA-Denied` | Outcome targets |
+| `PlanDefinition/PriorAuth-Sample` | A six-level decision chain with Has, No and Unknown edges, embedded `cqf-logicDefinition` define text for the CQL drawer, and outcome PlanDefinition targets |
+| `PlanDefinition/PriorAuth-Criteria-Met`, `PlanDefinition/PriorAuth-Criteria-Not-Met` | Outcome PlanDefinitions (one action, no condition, no definition): one with a title, one without |
 
 The parent also points at `PlanDefinition/UAT-Does-Not-Exist`, which is
 missing on purpose. They also exercise the viewer's IG index refresh when
